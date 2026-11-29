@@ -1,5 +1,6 @@
 // Command cs-sammelrepo serves one CoilShift package repository that bundles
-// several others: the car adds a single URL, the admin page adds sources.
+// several others: the car adds a single URL, the admin page adds sources. The
+// public page speaks German and English; the admin answers only the tailnet.
 //
 //	cs-sammelrepo serve --public https://cs.example.org   the service (systemd: cs-sammelrepo.service)
 //	cs-sammelrepo passwort NAME [--users F] [--stdin]     add a user or change a password
@@ -25,7 +26,7 @@ import (
 	"time"
 )
 
-const version = "1.0.0"
+const version = "1.2.0"
 
 var userAgent = "cs-sammelrepo/" + version
 

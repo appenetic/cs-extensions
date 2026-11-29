@@ -17,7 +17,7 @@
       if (!el) return;
       var label = btn.textContent;
       var done = function () {
-        btn.textContent = 'Kopiert';
+        btn.textContent = btn.getAttribute('data-done') || 'Kopiert';
         setTimeout(function () { btn.textContent = label; }, 1600);
       };
       if (navigator.clipboard && window.isSecureContext) {

@@ -1,7 +1,9 @@
 
 # Sammel-Repo für CoilShift (cs.appenetic.de), eingerichtet am 27.11.2026: ein Paketfeed aus mehreren Repositories.
 # Dienst cs-sammelrepo auf 127.0.0.1:7356, Quelle: services/sammelrepo im Repo appenetic/cs-extensions.
-# Feed, Archive und Startseite sind öffentlich (CoilShift holt sie ohne Anmeldung), /admin meldet der Dienst selbst an.
+# Feed, Archive und Startseite sind öffentlich (CoilShift holt sie ohne Anmeldung). /admin zeigt der Dienst nur Absendern
+# aus dem Tailnet und meldet selbst an; im Tailnet löst Split-DNS den Namen auf die Tailscale-Adresse dieses Servers auf
+# (dnsmasq: /etc/dnsmasq.d/cs-sammelrepo.conf, seit 29.11.2026).
 # A und AAAA für cs.appenetic.de liegen bei INWX.
 cs.appenetic.de {
 	tls {
@@ -19,7 +21,8 @@ cs.appenetic.de {
 	# Nur Seiten und Index komprimieren, die Archive gehen Byte für Byte raus.
 	@text path / /index.json /admin /admin/* /static/*
 	encode @text zstd gzip
-	# X-Echte-IP setzt nur Caddy, für die Anmeldesperre und die Besucherzählung; eine mitgeschickte Kopfzeile wird überschrieben.
+	# X-Echte-IP setzt nur Caddy, für die Tailnet-Prüfung von /admin, die Anmeldesperre und die Besucherzählung; eine mitgeschickte
+	# Kopfzeile wird überschrieben.
 	reverse_proxy 127.0.0.1:7356 {
 		header_up X-Echte-IP {remote_host}
 	}

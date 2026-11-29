@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -16,7 +17,11 @@ type testSite struct {
 	h   *hub
 	w   *web
 	mux http.Handler
+	ip  string // the sender Caddy reports in X-Echte-IP
 }
+
+// tailnetIP is a sender from the tailnet, the only one the admin answers.
+const tailnetIP = "100.101.102.103"
 
 func newTestSite(t *testing.T) *testSite {
 	t.Helper()
@@ -34,7 +39,7 @@ func newTestSite(t *testing.T) *testSite {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &testSite{h: h, w: w, mux: w.routes()}
+	return &testSite{h: h, w: w, mux: w.routes(), ip: "203.0.113.7"}
 }
 
 func (s *testSite) do(method, path string, form url.Values, cookie *http.Cookie, header map[string]string) *httptest.ResponseRecorder {
@@ -45,7 +50,7 @@ func (s *testSite) do(method, path string, form url.Values, cookie *http.Cookie,
 	} else {
 		req = httptest.NewRequest(method, "https://cs.example.org"+path, nil)
 	}
-	req.Header.Set("X-Echte-IP", "203.0.113.7")
+	req.Header.Set("X-Echte-IP", s.ip)
 	for k, v := range header {
 		req.Header.Set(k, v)
 	}
@@ -101,6 +106,9 @@ func TestFeedAndPublicPage(t *testing.T) {
 	if page.Code != 200 || !strings.Contains(body, "Titel dev.test.pkg") || !strings.Contains(body, "https://cs.example.org/index.json") {
 		t.Fatalf("public page: %d\n%s", page.Code, body)
 	}
+	if strings.Contains(body, `href="/admin`) {
+		t.Fatal("the public page links the admin")
+	}
 	if !strings.Contains(page.Header().Get("Content-Security-Policy"), "default-src 'none'") {
 		t.Fatal("public page without CSP")
 	}
@@ -122,6 +130,7 @@ func TestFeedAndPublicPage(t *testing.T) {
 
 func TestAdminNeedsLoginAndSameOriginForms(t *testing.T) {
 	s := newTestSite(t)
+	s.ip = tailnetIP
 	if rec := s.do("GET", "/admin", nil, nil, nil); rec.Code != http.StatusSeeOther ||
 		rec.Header().Get("Location") != "/admin/anmelden" {
 		t.Fatalf("admin without login: %d %s", rec.Code, rec.Header().Get("Location"))
@@ -176,6 +185,7 @@ func TestAdminNeedsLoginAndSameOriginForms(t *testing.T) {
 
 func TestLoginLimiter(t *testing.T) {
 	s := newTestSite(t)
+	s.ip = tailnetIP
 	for i := range maxFails {
 		rec := s.do("POST", "/admin/anmelden", url.Values{"benutzer": {"sascha"}, "passwort": {"nein"}}, nil, nil)
 		if rec.Code != http.StatusUnauthorized {
@@ -219,5 +229,203 @@ func TestNiceTop(t *testing.T) {
 		if got := niceTop(in); got != want {
 			t.Errorf("niceTop(%d) = %d, want %d", in, got, want)
 		}
+	}
+}
+
+func TestAdminOnlyFromTailnet(t *testing.T) {
+	s := newTestSite(t)
+	// Senders outside the tailnet, and no X-Echte-IP at all, where the
+	// connection's own address counts.
+	for _, ip := range []string{"203.0.113.7", "2001:db8::1", "100.63.255.255", "100.128.0.1", "fd7a:115c:a1e1::1", ""} {
+		s.ip = ip
+		for _, path := range []string{"/admin", "/admin/", "/admin/anmelden", "/admin/statistik", "/admin/zustand"} {
+			if rec := s.do("GET", path, nil, nil, nil); rec.Code != http.StatusNotFound {
+				t.Fatalf("%s from %q: %d", path, ip, rec.Code)
+			}
+		}
+		rec := s.do("POST", "/admin/anmelden", url.Values{"benutzer": {"sascha"}, "passwort": {"ein langes Passwort"}}, nil,
+			map[string]string{"Sec-Fetch-Site": "same-origin"})
+		if rec.Code != http.StatusNotFound || rec.Header().Get("Set-Cookie") != "" {
+			t.Fatalf("login from %q: %d", ip, rec.Code)
+		}
+	}
+	for _, ip := range []string{"100.64.0.1", "100.127.255.254", "fd7a:115c:a1e0::b229:5605", "::ffff:100.90.208.47"} {
+		s.ip = ip
+		if rec := s.do("GET", "/admin", nil, nil, nil); rec.Code != http.StatusSeeOther {
+			t.Fatalf("/admin from %s: %d", ip, rec.Code)
+		}
+	}
+}
+
+func TestPublicPageLanguage(t *testing.T) {
+	s := newTestSite(t)
+	up := newUpstream(t, "Upstream")
+	const summary = "Warns <b>early</b> & often."
+	up.set(entryJSON("dev.test.pkg", "1.0.0", summary, up.archive(100)))
+	src := mustAdd(t, s.h, up.url())
+	s.h.refresh(context.Background())
+	up.set(entryJSON("dev.test.pkg", "1.1.0", summary, up.archive(101)))
+	s.h.refresh(context.Background())
+
+	page := func(acceptLanguage string, c *http.Cookie) string {
+		t.Helper()
+		rec := s.do("GET", "/", nil, c, map[string]string{"Accept": "text/html", "Accept-Language": acceptLanguage})
+		if rec.Code != 200 || !strings.Contains(rec.Header().Get("Vary"), "Accept-Language") {
+			t.Fatalf("page: %d, Vary %q", rec.Code, rec.Header().Get("Vary"))
+		}
+		return rec.Body.String()
+	}
+	german := []string{"Kopieren", "Pakete", "Quelle", "Zuletzt", "zuletzt", "Noch keine", "zurückgezogen", "geändert",
+		"Geändert", "bündelt", "Sprache", "vor ", "gerade eben", "Rechte", "Lizenz", "Keine Beschreibung"}
+	english := func(body string, want ...string) {
+		t.Helper()
+		if !strings.Contains(body, `<html lang="en">`) {
+			t.Fatalf("not English:\n%s", body)
+		}
+		for _, w := range german {
+			if strings.Contains(body, w) {
+				t.Errorf("German %q on the English page", w)
+			}
+		}
+		for _, w := range want {
+			if !strings.Contains(body, w) {
+				t.Errorf("English page lacks %q", w)
+			}
+		}
+	}
+	english(page("en-US,en;q=0.9", nil), "Copy", `data-done="Copied"`, "Recent changes", "1.0.0 new in the feed",
+		"1.0.0 → 1.1.0", "1 package ·", "last changed just now", "Sources", `aria-label="Language"`,
+		`<p class="pkg-desc">Warns &lt;b&gt;early&lt;/b&gt; &amp; often.</p>`, "<dt>License</dt><dd>MIT</dd>",
+		`data-label="Source"`)
+	body := page("de-DE,de;q=0.9,en;q=0.8", nil)
+	for _, w := range []string{`<html lang="de">`, "Kopieren", `data-done="Kopiert"`, "Zuletzt geändert", "1.0.0 neu im Feed",
+		"1 Paket ·", "zuletzt geändert gerade eben", "<dt>Lizenz</dt><dd>MIT</dd>", `data-label="Quelle"`} {
+		if !strings.Contains(body, w) {
+			t.Errorf("German page lacks %q", w)
+		}
+	}
+
+	// The switch keeps the pick in a cookie and goes back to the page; the
+	// detour is no page view.
+	views := s.w.stats.days(1)[0].Views
+	rec := s.do("GET", "/?lang=de", nil, nil, map[string]string{"Accept": "text/html", "Accept-Language": "en"})
+	var picked *http.Cookie
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == langCookie {
+			picked = c
+		}
+	}
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/" || picked == nil || picked.Value != "de" ||
+		!picked.Secure || !picked.HttpOnly || picked.MaxAge <= 0 {
+		t.Fatalf("switch: %d %q %+v", rec.Code, rec.Header().Get("Location"), picked)
+	}
+	if !strings.Contains(page("en", picked), `<html lang="de">`) {
+		t.Fatal("the picked language does not stick")
+	}
+	if got := s.w.stats.days(1)[0].Views; got != views+1 {
+		t.Fatalf("views %d, want %d", got, views+1)
+	}
+	if rec := s.do("GET", "/?lang=fr", nil, nil, map[string]string{"Accept": "text/html"}); rec.Code != http.StatusSeeOther ||
+		len(rec.Result().Cookies()) != 0 {
+		t.Fatalf("unknown language: %d %v", rec.Code, rec.Result().Cookies())
+	}
+	if rec := s.do("GET", "/?lang=de", nil, nil, nil); rec.Code != 200 ||
+		!strings.HasPrefix(rec.Header().Get("Content-Type"), "application/json") {
+		t.Fatalf("the feed must ignore ?lang: %d", rec.Code)
+	}
+
+	if _, err := s.h.remove(src.ID); err != nil {
+		t.Fatal(err)
+	}
+	english(page("en", nil), "Withdrawn (1)", "withdrawn, source removed", "1.1.0 withdrawn", "No sources yet.",
+		"No packages yet.", "0 packages")
+}
+
+func TestPageLang(t *testing.T) {
+	for header, want := range map[string]lang{
+		"":                                    en,
+		"en-US,en;q=0.9":                      en,
+		"de-DE,de;q=0.9,en;q=0.8":             de,
+		"de_DE":                               de,
+		"DE-at":                               de,
+		"bg-BG,bg;q=0.9":                      en,
+		"fr-FR, fr;q=0.9, de;q=0.8, en;q=0.5": de,
+		"en-GB;q=0.5, de;q=0.4":               en,
+		"de;q=0, en;q=0.1":                    en,
+		"*":                                   en,
+	} {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.Header.Set("Accept-Language", header)
+		if got := pageLang(r); got != want {
+			t.Errorf("%q: %s, want %s", header, got, want)
+		}
+	}
+	r := httptest.NewRequest("GET", "/", nil)
+	r.Header.Set("Accept-Language", "de")
+	r.AddCookie(&http.Cookie{Name: langCookie, Value: "en"})
+	if pageLang(r) != en {
+		t.Error("the switch's pick must come first")
+	}
+	r.Header.Del("Cookie")
+	r.AddCookie(&http.Cookie{Name: langCookie, Value: "fr"})
+	if pageLang(r) != de {
+		t.Error("an unknown pick must leave it to the browser")
+	}
+	old := time.Date(2020, 1, 2, 3, 4, 0, 0, berlin).Unix()
+	if got := when(en, old); got != "Jan 2, 2020, 03:04" {
+		t.Errorf("when en: %q", got)
+	}
+	if got := when(de, old); got != "02.01.2020 03:04" {
+		t.Errorf("when de: %q", got)
+	}
+}
+
+// Every German text the page or the code looks up has its English.
+func TestEnglishForEveryText(t *testing.T) {
+	page, err := webFiles.ReadFile("web/public.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, err := os.ReadFile("web.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var texts []string
+	for _, m := range regexp.MustCompile(`\.T "([^"]*)"`).FindAllStringSubmatch(string(page), -1) {
+		texts = append(texts, m[1])
+	}
+	for _, m := range regexp.MustCompile(`\.Plural [^"]*"([^"]*)" "([^"]*)"`).FindAllStringSubmatch(string(page), -1) {
+		texts = append(texts, m[1], m[2])
+	}
+	for _, m := range regexp.MustCompile(`\bl\.T\("([^"]*)"\)`).FindAllStringSubmatch(string(code), -1) {
+		texts = append(texts, m[1])
+	}
+	if len(texts) < 30 {
+		t.Fatalf("only %d texts found: the patterns are off", len(texts))
+	}
+	for _, s := range texts {
+		if _, ok := english[s]; !ok {
+			t.Errorf("no English for %q", s)
+		}
+	}
+}
+
+func TestAboutOf(t *testing.T) {
+	a := aboutOf([]byte(`{"id":"x","summary":"From the entry.","license":"MIT","manifest":{"summary":"From the manifest.",` +
+		`"license":"GPL","capabilities":["service","","net.outbound:example.org:443"],` +
+		`"authors":[{"name":"Ann","url":"https://example.org"},"Bob",{"url":"nameless"},7]}}`))
+	if a.Summary != "From the entry." || a.License != "MIT" || a.Authors != "Ann, Bob" ||
+		strings.Join(a.Caps, " ") != "service net.outbound:example.org:443" {
+		t.Fatalf("%+v", a)
+	}
+	// The manifest fills in what the entry lacks; odd shapes stay empty and
+	// leave the rest alone.
+	a = aboutOf([]byte(`{"id":"x","license":{"spdx":"MIT"},"manifest":{"summary":"From the manifest.","license":"GPL",` +
+		`"capabilities":"service","authors":"Ann"}}`))
+	if a.Summary != "From the manifest." || a.License != "GPL" || a.Authors != "" || a.Caps != nil {
+		t.Fatalf("%+v", a)
+	}
+	if a := aboutOf([]byte(`not json`)); a.Summary != "" || a.Caps != nil {
+		t.Fatalf("%+v", a)
 	}
 }

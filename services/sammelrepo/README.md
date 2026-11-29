@@ -6,8 +6,8 @@ steht nur noch eine Adresse, neue Quellen kommen über die Admin-Seite dazu.
 | | |
 |---|---|
 | Adresse fürs Auto | `https://cs.appenetic.de/index.json` |
-| Öffentliche Seite (Pakete, zuletzt geändert) | `https://cs.appenetic.de` |
-| Admin (Quellen, Statistik) | `https://cs.appenetic.de/admin` |
+| Öffentliche Seite (Pakete, zuletzt geändert), Deutsch und Englisch | `https://cs.appenetic.de` |
+| Admin (Quellen, Statistik), nur aus dem Tailnet | `https://cs.appenetic.de/admin` |
 
 ## Was der Dienst tut
 
@@ -31,6 +31,30 @@ steht nur noch eine Adresse, neue Quellen kommen über die Admin-Seite dazu.
 - Steht dieselbe Paket-ID in mehreren Quellen, gilt die Quelle weiter oben. Die
   Reihenfolge lässt sich im Admin ändern.
 - `/` liefert Browsern die öffentliche Seite und allen anderen den Index.
+- Die öffentliche Seite spricht Deutsch und Englisch. Deutsch bekommt, wessen
+  Browser Deutsch vor Englisch nennt, alle anderen Englisch. Oben rechts lässt
+  sich umschalten; die Wahl hält ein Cookie (`__Host-sprache`) ein Jahr. Die
+  Admin-Seiten bleiben deutsch.
+- Auf der öffentlichen Seite klappt jedes Paket auf: Beschreibung (`summary`),
+  die Rechte aus dem Manifest (`capabilities`), Autor und Lizenz, so wie die
+  Quelle sie liefert.
+
+## Admin nur aus dem Tailnet
+
+`/admin` antwortet nur Absendern aus dem Tailnet (`100.64.0.0/10`,
+`fd7a:115c:a1e0::/48`), allen anderen mit 404 wie jede unbekannte Seite. Die
+öffentliche Seite verlinkt den Admin nicht. Den Absender prüft der Dienst an
+`X-Echte-IP`, die nur Caddy setzt.
+
+Damit Anfragen aus dem Tailnet auch über Tailscale kommen, löst Split-DNS den
+Namen dort auf die Tailscale-Adresse des Servers auf:
+- dnsmasq lauscht auf der Tailscale-Adresse des Servers, der Eintrag steht in
+  `/etc/dnsmasq.d/cs-sammelrepo.conf`.
+- In der Tailscale-Konsole steht unter DNS → Nameservers diese Adresse als
+  Nameserver, beschränkt auf die Domain `cs.appenetic.de`.
+
+Caddy bedient den Namen auf allen Adressen mit demselben Zertifikat. Feed und
+Startseite kommen im Tailnet genauso, nur eben über Tailscale.
 
 ## Statistik
 
@@ -88,6 +112,7 @@ Nach einer Passwortänderung gelten alte Anmeldungen nicht mehr.
 3. `deploy.sh` ausführen. Es installiert die Unit, aktiviert den Dienst und startet ihn.
 4. `deploy/Caddyfile.block` an das Caddyfile hängen, mit einem
    `caddy:2`-Wegwerfcontainer prüfen (`caddy validate`) und Caddy neu starten.
+5. Für den Admin: Split-DNS wie oben unter „Admin nur aus dem Tailnet“.
 
 ## Entwicklung
 
@@ -99,4 +124,5 @@ Nur Standardbibliothek, Go 1.25 oder neuer. Die Tests spielen Quellen mit
 `httptest` nach. Sie prüfen das byte-genaue Durchreichen (auch mit `<`, `&`,
 U+2028 und Escape-Folgen), das Zurückziehen, Fehler einer Quelle, kaputte
 Einträge, die Reihenfolge, das Aufräumen des Pools, die Sperre gegen eigene
-und private Netze, Login, CSRF und die Seiten.
+und private Netze, Login, CSRF, den Admin nur aus dem Tailnet, die Seiten und
+ihre Sprachen.

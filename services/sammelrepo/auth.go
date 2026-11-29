@@ -246,6 +246,26 @@ func clientIP(r *http.Request) string {
 	return r.RemoteAddr
 }
 
+// tailnet holds Tailscale's addresses. In the tailnet, split DNS resolves the
+// public name to the server's Tailscale address (dnsmasq on it, a route in
+// the Tailscale console), so Caddy sees those senders and passes them on.
+var tailnet = []netip.Prefix{netip.MustParsePrefix("100.64.0.0/10"), netip.MustParsePrefix("fd7a:115c:a1e0::/48")}
+
+// fromTailnet tells whether a request came over Tailscale.
+func fromTailnet(r *http.Request) bool {
+	a, err := netip.ParseAddr(clientIP(r))
+	if err != nil {
+		return false
+	}
+	a = a.Unmap()
+	for _, p := range tailnet {
+		if p.Contains(a) {
+			return true
+		}
+	}
+	return false
+}
+
 // rateKey counts an IPv6 /64 as one address: a connection usually gets a whole one.
 func rateKey(ip string) string {
 	a, err := netip.ParseAddr(ip)

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -95,7 +96,19 @@ func (w *web) routes() http.Handler {
 	mux.HandleFunc("POST /admin/quellen/{id}/{aktion}", w.private(w.sourceAction))
 	mux.HandleFunc("POST /admin/aktualisieren", w.private(w.refreshNow))
 	mux.HandleFunc("POST /admin/name", w.private(w.rename))
-	return mux
+	return adminInTailnet(mux)
+}
+
+// adminInTailnet hides the admin pages from everyone outside the tailnet:
+// they get the 404 of any unknown path.
+func adminInTailnet(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		if (r.URL.Path == "/admin" || strings.HasPrefix(r.URL.Path, "/admin/")) && !fromTailnet(r) {
+			http.NotFound(rw, r)
+			return
+		}
+		next.ServeHTTP(rw, r)
+	})
 }
 
 // ---------------------------------------------------------------- feed
@@ -103,12 +116,27 @@ func (w *web) routes() http.Handler {
 // home serves the index to CoilShift and the page to browsers: the car's
 // fetcher does not ask for HTML.
 func (w *web) home(rw http.ResponseWriter, r *http.Request) {
-	rw.Header().Set("Vary", "Accept")
-	if strings.Contains(r.Header.Get("Accept"), "text/html") {
-		w.publicPage(rw, r)
+	rw.Header().Set("Vary", "Accept, Accept-Language, Cookie")
+	if !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		w.feed(rw, r)
 		return
 	}
-	w.feed(rw, r)
+	if r.URL.Query().Has("lang") {
+		w.chooseLang(rw, r)
+		return
+	}
+	w.publicPage(rw, r)
+}
+
+// chooseLang keeps the language picked on the page's switch for a year and
+// goes back to the page.
+func (w *web) chooseLang(rw http.ResponseWriter, r *http.Request) {
+	if l, ok := parseLang(r.URL.Query().Get("lang")); ok {
+		http.SetCookie(rw, &http.Cookie{Name: langCookie, Value: string(l), Path: "/", MaxAge: 365 * 24 * 3600,
+			Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	}
+	rw.Header().Set("Cache-Control", "no-store")
+	http.Redirect(rw, r, "/", http.StatusSeeOther)
 }
 
 func (w *web) feed(rw http.ResponseWriter, r *http.Request) {
@@ -201,31 +229,38 @@ func (w *web) render(rw http.ResponseWriter, status int, name string, data any) 
 	_, _ = rw.Write(b.Bytes())
 }
 
-func when(t int64) string {
+// when is Berlin time: 02.01. 15:04, in English Jan 2, 15:04.
+func when(l lang, t int64) string {
 	if t == 0 {
 		return "–"
 	}
 	tm := time.Unix(t, 0).In(berlin)
-	if tm.Year() == time.Now().In(berlin).Year() {
+	thisYear := tm.Year() == time.Now().In(berlin).Year()
+	switch {
+	case l == en && thisYear:
+		return tm.Format("Jan 2, 15:04")
+	case l == en:
+		return tm.Format("Jan 2, 2006, 15:04")
+	case thisYear:
 		return tm.Format("02.01. 15:04")
 	}
 	return tm.Format("02.01.2006 15:04")
 }
 
-func ago(now time.Time, t int64) string {
+func ago(l lang, now time.Time, t int64) string {
 	if t == 0 {
-		return "noch nie"
+		return l.T("noch nie")
 	}
 	d := now.Sub(time.Unix(t, 0))
 	switch {
 	case d < time.Minute:
-		return "gerade eben"
+		return l.T("gerade eben")
 	case d < time.Hour:
-		return fmt.Sprintf("vor %d Min.", int(d.Minutes()))
+		return fmt.Sprintf(l.T("vor %d Min."), int(d.Minutes()))
 	case d < 24*time.Hour:
-		return fmt.Sprintf("vor %d Std.", int(d.Hours()))
+		return fmt.Sprintf(l.T("vor %d Std."), int(d.Hours()))
 	}
-	return "am " + when(t)
+	return fmt.Sprintf(l.T("am %s"), when(l, t))
 }
 
 func (w *web) feedURL() string {
@@ -238,6 +273,51 @@ func (w *web) feedURL() string {
 type packageView struct {
 	ID, Title, Version, Source, Status, Class, Changed string
 	Withdrawn                                          bool
+	About                                              about
+}
+
+// about is what the public page shows when a package opens.
+type about struct {
+	Summary, Authors, License string
+	Caps                      []string // what the manifest asks the car for
+}
+
+// aboutOf reads it from an entry and its manifest. These are a source's
+// data, not checked by any rule: a field of another shape stays empty.
+func aboutOf(raw []byte) about {
+	var e struct {
+		Summary  string `json:"summary"`
+		License  string `json:"license"`
+		Manifest struct {
+			Summary      string            `json:"summary"`
+			License      string            `json:"license"`
+			Capabilities []string          `json:"capabilities"`
+			Authors      []json.RawMessage `json:"authors"`
+		} `json:"manifest"`
+	}
+	_ = json.Unmarshal(raw, &e)
+	m := e.Manifest
+	a := about{Summary: cmp.Or(e.Summary, m.Summary), License: cmp.Or(e.License, m.License)}
+	for _, c := range m.Capabilities {
+		if c != "" {
+			a.Caps = append(a.Caps, c)
+		}
+	}
+	var names []string
+	for _, au := range m.Authors { // "Name" or {"name": "Name", "url": …}
+		var name string
+		var author struct {
+			Name string `json:"name"`
+		}
+		if json.Unmarshal(au, &name) != nil && json.Unmarshal(au, &author) == nil {
+			name = author.Name
+		}
+		if name = strings.TrimSpace(name); name != "" {
+			names = append(names, name)
+		}
+	}
+	a.Authors = strings.Join(names, ", ")
+	return a
 }
 
 type eventView struct {
@@ -251,7 +331,7 @@ type sourceView struct {
 	First, Last                     bool
 }
 
-func (h *hub) packagesLocked(now time.Time) []packageView {
+func (h *hub) packagesLocked(l lang, now time.Time) []packageView {
 	skipped := map[string]skip{}
 	for _, s := range h.st.Sources {
 		for _, k := range s.Skipped {
@@ -263,14 +343,14 @@ func (h *hub) packagesLocked(now time.Time) []packageView {
 		p := h.st.Published[id]
 		e := parse(p.Entry)
 		v := packageView{ID: id, Title: e.label(), Version: e.Version, Source: p.SourceName,
-			Changed: ago(now, p.Changed), Status: "im Feed", Class: "ok"}
+			Changed: ago(l, now, p.Changed), Status: "im Feed", Class: "ok", About: aboutOf(p.Entry)}
 		switch {
 		case p.Withdrawn && h.sourceLocked(p.Source) == nil:
-			v.Status, v.Class, v.Withdrawn = "zurückgezogen, Quelle entfernt", "muted", true
+			v.Status, v.Class, v.Withdrawn = l.T("zurückgezogen, Quelle entfernt"), "muted", true
 		case p.Withdrawn:
-			v.Status, v.Class, v.Withdrawn = "zurückgezogen, nicht mehr im Repository", "muted", true
+			v.Status, v.Class, v.Withdrawn = l.T("zurückgezogen, nicht mehr im Repository"), "muted", true
 		case e.withdrawn():
-			v.Status, v.Class, v.Withdrawn = "vom Anbieter zurückgezogen", "muted", true
+			v.Status, v.Class, v.Withdrawn = l.T("vom Anbieter zurückgezogen"), "muted", true
 		}
 		if k, ok := skipped[p.Source+"|"+id]; ok && !v.Withdrawn {
 			v.Status, v.Class = "im Feed, "+k.Version+" nicht übernommen", "warn"
@@ -289,26 +369,28 @@ func (h *hub) packagesLocked(now time.Time) []packageView {
 	return out
 }
 
-func (h *hub) eventsLocked(public bool, limit int) []eventView {
+// eventsLocked lists the newest events; Text is the admin log's German line,
+// What the public page's wording.
+func (h *hub) eventsLocked(l lang, public bool, limit int) []eventView {
 	var out []eventView
 	for i := len(h.st.Events) - 1; i >= 0 && len(out) < limit; i-- {
 		e := h.st.Events[i]
 		if public && e.Kind != "neu" && e.Kind != "update" && e.Kind != "zurueck" {
 			continue
 		}
-		v := eventView{Kind: e.Kind, Text: e.Text, When: when(e.Unix),
+		v := eventView{Kind: e.Kind, Text: e.Text, When: when(l, e.Unix),
 			ISO: time.Unix(e.Unix, 0).UTC().Format(time.RFC3339), Title: e.Title, Source: e.Source}
 		switch e.Kind {
 		case "neu":
-			v.What = e.Version + " neu im Feed"
+			v.What = e.Version + " " + l.T("neu im Feed")
 		case "update":
 			if e.From != "" {
 				v.What = e.From + " → " + e.Version
 			} else {
-				v.What = e.Version + " geändert"
+				v.What = e.Version + " " + l.T("geändert")
 			}
 		case "zurueck":
-			v.What = e.Version + " zurückgezogen"
+			v.What = e.Version + " " + l.T("zurückgezogen")
 		}
 		out = append(out, v)
 	}
@@ -326,9 +408,9 @@ func (h *hub) sourcesLocked(now time.Time) []sourceView {
 		case s.Error != "":
 			v.State = "err"
 			v.StateText = fmt.Sprintf("Fehler %s: %s. Im Feed bleiben die zuletzt geladenen Pakete.",
-				ago(now, s.ErrorSince), s.Error)
+				ago(de, now, s.ErrorSince), s.Error)
 		case s.OK > 0:
-			v.State, v.StateText = "ok", "geprüft "+ago(now, s.Checked)
+			v.State, v.StateText = "ok", "geprüft "+ago(de, now, s.Checked)
 		default:
 			v.State, v.StateText = "new", "noch nicht abgerufen"
 		}
@@ -353,6 +435,7 @@ func (h *hub) sourcesLocked(now time.Time) []sourceView {
 }
 
 type publicView struct {
+	Lang                     lang
 	Name, FeedURL, Generated string
 	Active                   int
 	Packages, Withdrawn      []packageView
@@ -360,13 +443,18 @@ type publicView struct {
 	Sources                  []sourceView
 }
 
+func (v publicView) T(german string) string { return v.Lang.T(german) }
+
+func (v publicView) Plural(n int, one, many string) string { return v.Lang.Plural(n, one, many) }
+
 func (w *web) publicPage(rw http.ResponseWriter, r *http.Request) {
 	w.stats.view(r)
+	l := pageLang(r)
 	now := w.h.now()
 	w.h.mu.Lock()
-	v := publicView{Name: w.h.st.Name, FeedURL: w.feedURL(), Generated: ago(now, w.h.st.Generated),
-		Events: w.h.eventsLocked(true, 40), Sources: w.h.sourcesLocked(now)}
-	for _, p := range w.h.packagesLocked(now) {
+	v := publicView{Lang: l, Name: w.h.st.Name, FeedURL: w.feedURL(), Generated: ago(l, now, w.h.st.Generated),
+		Events: w.h.eventsLocked(l, true, 40), Sources: w.h.sourcesLocked(now)}
+	for _, p := range w.h.packagesLocked(l, now) {
 		if p.Withdrawn {
 			v.Withdrawn = append(v.Withdrawn, p)
 		} else {
@@ -431,8 +519,8 @@ func (w *web) adminView(s session, page string) adminView {
 	w.h.mu.Lock()
 	defer w.h.mu.Unlock()
 	v := adminView{User: s.user, CSRF: w.a.csrf(s), Page: page, FeedURL: w.feedURL(), Name: w.h.st.Name,
-		Version: version, Busy: len(w.h.busy) > 0, Generated: ago(now, w.h.st.Generated),
-		Sources: w.h.sourcesLocked(now), Packages: w.h.packagesLocked(now), Events: w.h.eventsLocked(false, 80)}
+		Version: version, Busy: len(w.h.busy) > 0, Generated: ago(de, now, w.h.st.Generated),
+		Sources: w.h.sourcesLocked(now), Packages: w.h.packagesLocked(de, now), Events: w.h.eventsLocked(de, false, 80)}
 	if !w.h.next.IsZero() && w.h.next.After(now) {
 		v.Next = fmt.Sprintf("in %d Min.", int(w.h.next.Sub(now).Minutes())+1)
 	}
