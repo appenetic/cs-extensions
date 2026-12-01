@@ -287,5 +287,12 @@ Minute, denn ein Prozess kann per exec zum Browser werden
 
 Den Status meldet die App schon immer nur bei Änderung. Das zählt: Der
 CoilShift-Daemon schreibt für jeden Status-Aufruf seine ganze `state.json` neu
-(414 KB, siehe Home-Assistant-Validierung, alpha.20). Am Auto offen: dieselbe
-Messung nach dem Update.
+(414 KB, siehe Home-Assistant-Validierung, alpha.20).
+
+Nach dem Update (2026-12-01, Binary per Hash geprüft, 5 Minuten im Stand):
+
+- `web` brauchte 0,17 % CPU statt 0,63 %, bei 4,4 statt 73 Mio.
+  Lesevorgängen am Tag.
+- `link` blieb bei 0,11 %. Beide schrieben weiter 0 Byte auf den Flash.
+- Der Port lauscht weiter im Namespace eines Browser-Prozesses (`web.listen: ok`,
+  „Browser-Prozess …“); Karte und Verbindung sind ok.

@@ -282,4 +282,12 @@ alpha.19, 5 Minuten lang:
   einem Absturz zählt der Zähler die Lücke wie bisher nach.
 - Tests: `TestStatusOnlyWhenItChanges` und `TestLedgerWritesOnlyWhatChanged`;
   beide schlagen ohne die Änderung fehl.
-- Am Auto offen: dieselbe Messung nach dem Update.
+- Am Auto nach dem Update (2026-12-01): alpha.20 lief ab etwa 10:10 UTC, das
+  Binary per Hash geprüft. Gemessen wurde 2 Minuten nach dem Neustart, 5 Minuten
+  im Stand.
+  - Von 27 Bridge-Zyklen folgte keinem binnen 0,3 s ein Rewrite; vorher 7 von 7.
+  - Die CPU der Bridge blieb bei 0,13 %.
+  - Der Daemon schrieb im ganzen Auto 12,5 statt 15,3 GB am Tag; das hängt
+    auch von den anderen Paketen ab.
+  - `energy.json` behielt beim Neustart seinen Zeitstempel vom 30.11.; alpha.19
+    hätte ihn beim ersten Zyklus neu geschrieben.

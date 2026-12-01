@@ -803,6 +803,17 @@ Schreibaufrufe am Tag.
   nur, wenn sich eine Wahl ändert. Der `apply`-Hook läuft bei jedem Start des
   Autos und ersetzt die Kachel-Definition jetzt nur, wenn sie sich geändert hat.
 
+Nach dem Update (2026-12-01, Binary per Hash geprüft, 5 Minuten im Stand, App
+zu):
+
+- 0,19 % CPU statt 0,85 %, bei 4,5 statt 74,9 Mio. Lese- und 61.000 statt
+  799.000 Schreibaufrufen am Tag; weiter 0 Byte auf den Flash.
+- `turns.log`, `turns.log.1` und `tiles/` waren aus `CSDK_STATE` verschwunden.
+- Die Kachel-Definition behielt ihren Zeitstempel vom 29.11. Das passt zum
+  Vergleich im Hook, beweist aber nicht, dass er beim Update lief.
+- Die App antwortet weiter auf ihrem Port (HTTP 200 im Namespace
+  `chromium-entertainment`).
+
 ## Am Auto offen
 
 1. Ob die App im Auto mit Cybertruck UI die Schrift des Cybertrucks zeigt
@@ -833,5 +844,5 @@ Schreibaufrufe am Tag.
 12. Ob die Wache auch bei vielen Paketen auf einmal die neue Version startet:
     Kommen die `run`-Skripte mehr als 2–4 s nach dem Token (am 14:11-Update
     9 s), startet sie womöglich noch einmal die alte Fassung.
-13. Ob alpha.35 im Stand weniger CPU braucht als alpha.34 (0,85 %) und weiter
-    nichts auf den Flash schreibt, auch beim Fahren mit offener App.
+13. Ob alpha.35 beim Fahren mit offener App nichts auf den Flash schreibt. Im
+    Stand ist das bestätigt (2026-12-01: 0,19 % statt 0,85 % CPU, 0 Byte).

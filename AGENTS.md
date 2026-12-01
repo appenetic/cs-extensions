@@ -194,3 +194,29 @@ indirect, or came while driving:
   - Fixed in alpha.35 (rules 4 to 8).
 - **Claude Code alpha.26** walked `/proc` every 3 s in its web service: 0.63 %
   CPU and 73 million read calls a day. Fixed in alpha.27 (rule 8).
+
+After the update we measured the same way: parked, apps closed, with the
+binaries hash-checked against the release and the window started 2 minutes
+after the restart.
+
+| | Before | After |
+| --- | --- | --- |
+| Bridge cycles followed by a state file rewrite (within 0.3 s) | 7 of 7 | 0 of 27 |
+| CPU, all four services | 1.71 % | 0.60 % |
+| CPU, Quiet View | 0.85 % | 0.19 % |
+| CPU, Claude Code web | 0.63 % | 0.17 % |
+| Read calls a day, Quiet View and Claude Code web | 148 M | 8.9 M |
+| Write calls a day, Quiet View with the app closed | 799 K | 61 K |
+| Daemon `write_bytes` a day, whole car | 15.3 GB | 12.5 GB |
+| Bytes the four services wrote to flash | 0 | 0 |
+
+Two notes on method:
+
+- **Count your effect by your own events, not by whole-car totals.** The other
+  packages keep the daemon busy too. After the update its rewrite rate was 3.2
+  a minute in one 75 s trace and 5.0 in a 5-minute trace. What showed our fix
+  was whether a rewrite followed the bridge's own cycles.
+- **Check what is left on flash after an upgrade.** On the car, the old turns
+  log and map tiles were gone from `$CSDK_STATE` after the update. The energy
+  ledger also kept its timestamp through the restart, where alpha.19 would have
+  rewritten it.
