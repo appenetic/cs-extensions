@@ -272,3 +272,20 @@ Die Darstellung wurde vorher im Artboard „Claude Code im Auto“ abgenommen.
   Reihenfolge, Texte, Vorlesen und den Bericht auf Tippen. Die Formate stammen
   aus echten Transkripten dieses Macs (216 Meldungen, 9 fehlgeschlagen).
   Am Auto offen: wie es im Auto aussieht.
+
+## Weniger CPU im Web-Dienst (alpha.27)
+
+Gemessen am 2026-12-01 im Stand (P) mit alpha.26, 5 Minuten lang: `link`
+0,11 % CPU, `web` 0,63 % bei 73 Mio. Lesevorgängen am Tag; beide schrieben 0 Byte
+auf den Flash. Der Web-Dienst las alle 3 s den Namen jedes der 1275 Prozesse,
+um die Namespaces der Browser zu finden (seit alpha.5). Gebraucht wird das: Auf
+diesem Auto lauscht der Port in einem solchen Namespace („Browser-Prozess …“),
+und von 19 Browser-Prozessen lagen 2 Namespaces nicht unter `/var/run/netns`.
+Jetzt liest er einen Namen nur für eine neue PID und alle Namen einmal pro
+Minute, denn ein Prozess kann per exec zum Browser werden
+(`TestBrowserProcsReadNamesOnce`).
+
+Den Status meldet die App schon immer nur bei Änderung. Das zählt: Der
+CoilShift-Daemon schreibt für jeden Status-Aufruf seine ganze `state.json` neu
+(414 KB, siehe Home-Assistant-Validierung, alpha.20). Am Auto offen: dieselbe
+Messung nach dem Update.

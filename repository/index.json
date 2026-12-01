@@ -98,7 +98,7 @@
     },
     {
       "id": "com.appenetic.claude",
-      "version": "0.1.0-alpha.26",
+      "version": "0.1.0-alpha.27",
       "sdk": ">=1.0 <2",
       "title": "Claude Code (experimental)",
       "published_unix": 1794614400,
@@ -106,7 +106,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.claude",
-        "version": "0.1.0-alpha.26",
+        "version": "0.1.0-alpha.27",
         "sdk": ">=1.0 <2",
         "title": "Claude Code (experimental)",
         "summary": "Your Mac's Claude Code sessions on the MCU: list, history, questions as a card over the map, answers by touch, dictation or voice button. Pairing by code or QR code, also without Tailscale. In German or English, as your car is set.",
@@ -213,16 +213,16 @@
           ]
         }
       },
-      "manifest_sha256": "7c2d50110de54cb488bda5f4acce9158ea8536881d2c2815dca2b3a38ba2c4d6",
+      "manifest_sha256": "f62bfac86022eaf28d17fd10af779b8e0d222a6ce8158e09a5e1c37d8173abaf",
       "archive": {
-        "url": "pool/f728bddcad853eeb64e2fc8c9cd969a5a7e6e32f1dfb86552daa62962f45d860",
-        "sha256": "f728bddcad853eeb64e2fc8c9cd969a5a7e6e32f1dfb86552daa62962f45d860",
-        "bytes": 8642560
+        "url": "pool/cbc440431a04720b6df33952f27a2a4ac6cc1b6e31b0d5593ce0de183515cfdd",
+        "sha256": "cbc440431a04720b6df33952f27a2a4ac6cc1b6e31b0d5593ce0de183515cfdd",
+        "bytes": 8652800
       }
     },
     {
       "id": "com.appenetic.home-assistant",
-      "version": "0.1.0-alpha.19",
+      "version": "0.1.0-alpha.20",
       "sdk": ">=1.0 <2",
       "title": "Home Assistant Bridge (experimental)",
       "published_unix": 1794614400,
@@ -230,7 +230,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.home-assistant",
-        "version": "0.1.0-alpha.19",
+        "version": "0.1.0-alpha.20",
         "sdk": ">=1.0 <2",
         "title": "Home Assistant Bridge (experimental)",
         "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über HTTPS an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
@@ -381,7 +381,7 @@
           ]
         },
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.19.html",
+          "entry": "panel/settings-0.1.0-alpha.20.html",
           "title": "Home Assistant · Einstellungen",
           "permissions": [
             "settings.read",
@@ -406,16 +406,16 @@
           ]
         }
       },
-      "manifest_sha256": "390f8765bbcfc7945e53feb2c203a90915fd7e078532ba4cae7fec502d2a8a4d",
+      "manifest_sha256": "b2b5363721faca6857745517dca3e0782d8607383368def1435c7c285ca8b168",
       "archive": {
-        "url": "pool/78ee83bf624f4b5e28941f87ae82827d43e3274effc0bacdd126b295d02ea9fc",
-        "sha256": "78ee83bf624f4b5e28941f87ae82827d43e3274effc0bacdd126b295d02ea9fc",
+        "url": "pool/acef770dd915b8130168ec5c1440211ce410e8e68bf573d63bbbef67a7adc735",
+        "sha256": "acef770dd915b8130168ec5c1440211ce410e8e68bf573d63bbbef67a7adc735",
         "bytes": 8601600
       }
     },
     {
       "id": "com.appenetic.quiet-view",
-      "version": "0.1.0-alpha.34",
+      "version": "0.1.0-alpha.35",
       "sdk": ">=1.0 <2",
       "title": "Quiet View (experimental)",
       "published_unix": 1794614400,
@@ -423,7 +423,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.quiet-view",
-        "version": "0.1.0-alpha.34",
+        "version": "0.1.0-alpha.35",
         "sdk": ">=1.0 <2",
         "title": "Quiet View (experimental)",
         "summary": "A calm full-screen app after FSD v15's Quiet Mode: the streets and buildings around you from OpenStreetMap, your street lit ahead in your ambient light color, with speedometer, Self-Driving profile, arrival time and turn hints. Swipe down to close. German or English.",
@@ -466,11 +466,11 @@
           ]
         }
       },
-      "manifest_sha256": "d0b0f17102c10fe5fd44dba78d0977ab0bb9e41d2f6520373569bd68783b82b9",
+      "manifest_sha256": "420ab35f212f7df0675a7a706c792c7f6474c030699e16c8e31ce2b3205175e2",
       "archive": {
-        "url": "pool/cba3aac5609ef0eef9f308bc624b9d8c87bd66e782e385719adfa877585b4216",
-        "sha256": "cba3aac5609ef0eef9f308bc624b9d8c87bd66e782e385719adfa877585b4216",
-        "bytes": 7956480
+        "url": "pool/0cc2cbf6f975542d05b6cc45e55c20e1e3c77b62334a482f1a0fbb572c32265f",
+        "sha256": "0cc2cbf6f975542d05b6cc45e55c20e1e3c77b62334a482f1a0fbb572c32265f",
+        "bytes": 7966720
       }
     },
     {

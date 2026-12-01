@@ -255,3 +255,31 @@ bei SIGTERM und endet mit Exit-Code 3. Bei `restart: on-failure` nimmt das
 gelesen); nach Exit 3 startet er nach 2 s neu, aus dem `run`-Skript der neuen
 Version. Auf dem Mac geprüft: neuer Token → Exit 3 nach etwa 2,7 s, SIGTERM →
 sofort Exit 0. Am Auto prüfbar erst beim Update nach alpha.17.
+
+## Version 0.1.0-alpha.20: Status nur bei Änderung
+
+Gemessen am 2026-12-01 im Stand (P, Firmware 2026.32.7, nur lesend) mit
+alpha.19, 5 Minuten lang:
+
+- Die Bridge selbst schrieb 0 Byte auf den Flash (`write_bytes` in
+  `/proc/<pid>/io`), bei 0,13 % CPU eines Kerns.
+- Jeder Zyklus (10 s Pause, dazu rund 0,9 s Arbeit) endete mit
+  `PUT /v1/status`, auch wenn sich nichts geändert hatte. Der CoilShift-Daemon
+  schreibt daraufhin jedes Mal seine ganze `client-state/state.json` neu (414 KB
+  auf diesem Auto, TLC-Partition). Im Mitschnitt folgte auf jeden Zyklus binnen
+  0,1 s ein Rewrite, auf die sekündliche Türabfrage (ein GET) keiner.
+  Gegenprobe: 236 GETs in 60 s brachten mit 9 Rewrites nicht mehr als sonst;
+  drei gleiche Status-PUTs hintereinander dagegen drei. Hochgerechnet sind das
+  rund 7900 Rewrites am Tag, etwa 3,3 GB. Eine ausgeschaltete Bridge (ab Werk)
+  tat dasselbe mit „disabled“ alle 10 s.
+- alpha.20 meldet den Status nur, wenn sich Zustand oder Grund ändern, wie die
+  Claude-App.
+- Das Energie-Ledger (`energy.json` in `$CSDK_STATE`, auf `/var`) schrieb
+  alpha.19 beim Laden jede Minute, auch unterwegs. alpha.20 schreibt es nur bei
+  Änderung: bei einer neuen Ladesitzung, beim Ankommen und Wegfahren, beim Laden
+  zu Hause höchstens alle 10 Minuten und sobald es endet, und beim Beenden des
+  Dienstes. Unverändert schreibt es nichts, auch nicht nach einem Neustart. Nach
+  einem Absturz zählt der Zähler die Lücke wie bisher nach.
+- Tests: `TestStatusOnlyWhenItChanges` und `TestLedgerWritesOnlyWhatChanged`;
+  beide schlagen ohne die Änderung fehl.
+- Am Auto offen: dieselbe Messung nach dem Update.

@@ -111,10 +111,20 @@ class QuietView(unittest.TestCase):
                              for u in [f'http://127.0.0.10:{PORT}/', f'http://127.0.0.1:{PORT}0/', 'https://example.com/']))
         self.assertEqual(json.loads((definition / 'webappLocData_en.json').read_text()), {TILE: {'title': 'Quiet'}})
         self.assertEqual((definition / 'icon.png').read_bytes(), (PACKAGE / 'web/icon.png').read_bytes())
-        # The same definition again: the daemon sees no change.
+        # The same definition again: the daemon sees no change, and the kept
+        # one on the car's flash is not written again.
         before = (definition / 'webapp.json').read_bytes()
+        kept = {f.name: (f.stat().st_ino, f.stat().st_mtime_ns) for f in definition.iterdir()}
         self.assertEqual(self.hook('apply').returncode, 0)
         self.assertEqual((definition / 'webapp.json').read_bytes(), before)
+        self.assertEqual({f.name: (f.stat().st_ino, f.stat().st_mtime_ns) for f in definition.iterdir()}, kept)
+        self.assertEqual(list(self.run_dir.iterdir()), [])
+        # Another port is another definition.
+        self.assertEqual(self.hook('apply', CSDK_WEB_APP_PORT='29912').returncode, 0)
+        self.assertIn('http://127.0.0.1:29912/', (definition / 'config').read_text())
+        self.assertEqual(oct(definition.stat().st_mode & 0o777), '0o755')
+        for f in definition.iterdir():
+            self.assertEqual(oct(f.stat().st_mode & 0o777), '0o644', f.name)
 
     def test_apply_fails_without_a_port_or_a_tile(self):
         result = self.hook('apply', CSDK_WEB_APP_PORT='')

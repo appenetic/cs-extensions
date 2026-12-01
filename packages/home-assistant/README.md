@@ -393,7 +393,11 @@ auch unterwegs die Ladeleistung.
   geladene Energie zählt nicht. Fehlt die Heimzone oder die Position, zählt
   nichts; was in dieser Zeit hereinkommt, wird verbucht, sobald der Ort wieder
   bekannt ist. Ohne lesbare `zone.home` meldet der Dienst „degraded“.
-- **Neustarts und Updates:** Der Zählerstand liegt in `$CSDK_STATE/energy.json`.
+- **Neustarts und Updates:** Der Zählerstand liegt in `$CSDK_STATE/energy.json`,
+  auf dem Flash des Autos. Die Bridge schreibt ihn nur, wenn er sich ändert:
+  bei einer neuen Ladesitzung, beim Ankommen und Wegfahren, beim Laden zu
+  Hause höchstens alle 10 Minuten und einmal, wenn es endet, und beim Beenden
+  des Dienstes.
   Startet der Dienst mitten in einer Ladung zu Hause neu (gleiche Ladesitzung
   `VAPI_chargingID`), wird die Lücke nachgezählt; bei einer anderen Sitzung
   nicht, sie könnte woanders gewesen sein. Geht der Stand verloren, etwa durch

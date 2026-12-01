@@ -83,7 +83,9 @@ Art (von der Mitte bis zum Rand 7 m bis 2,2 m, eine Fahrbahn einer Einbahnstraß
 ein Viertel schmaler); Tunnel, Fußwege, Gleise und Fähren nicht. Der Dienst lädt nur, solange die App offen und die Option an
 ist, die Kacheln im Umkreis von 450 m um das Auto (meist ein bis zwei von
 1,5 km Kantenlänge). Neue Kacheln kosten je etwa 0,3 bis 0,6 MB über das Netz
-des Autos. Die letzten zwölf hebt er komprimiert in `CSDK_STATE/tiles` auf.
+des Autos. Die letzten zwölf hebt er komprimiert in `CSDK_RUN/tiles` auf, im
+Arbeitsspeicher: Eine Fahrt durch neue Straßen schreibt nichts auf den Flash
+des Autos.
 
 - **Position:** QtCar schwärzt `NAV_vehicleLatitude` und `NAV_vehicleLongitude`
   auch über D-Bus. Die Nur-Lese-Methode
@@ -171,8 +173,8 @@ des Autos. Die letzten zwölf hebt er komprimiert in `CSDK_STATE/tiles` auf.
 - **Lenkwinkel im Stand:** In P kann `VAPI_steeringAngle` `<invalid>` sein;
   dann dreht die Kamera zwischen zwei Kursen nicht mit. Der Dienst schreibt während der Fahrt
   Drehrate, Gierrate, Lenkwinkel, Tempo, Kurs, den Ort im Rahmen der Sitzung
-  und wie oft Kurs und Position neu kamen in `CSDK_STATE/turns.log` (höchstens
-  etwa 512 KB).
+  und wie oft Kurs und Position neu kamen in `CSDK_RUN/turns.log` (höchstens
+  etwa 512 KB, im Arbeitsspeicher; nach einem Neustart des Autos leer).
 
 ## So funktioniert es
 

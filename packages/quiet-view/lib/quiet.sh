@@ -34,11 +34,14 @@ say() {
 # webapp.json), but with a window that opens maximized and stays so, without a
 # top bar, and allowed in Drive. PUT /v1/tiles/app installs it in the ledger as
 # $TILE and has QtCar rescan its tiles; the same definition again is no change.
+# CSDK_STATE lies on the car's flash and every start of the car runs the apply
+# hook again: the definition is made in CSDK_RUN (memory) and replaces the
+# kept one only when it differs.
 quiet_tile() {
-    local dir=$CSDK_STATE/tile origin="http://127.0.0.1:$PORT" host='127\\.0\\.0\\.1'
-    rm -rf "$dir"
-    mkdir -p "$dir/def"
-    cat > "$dir/def/config" <<EOF
+    local dir=$CSDK_STATE/tile new=${CSDK_RUN:-$CSDK_STATE}/tile.new origin="http://127.0.0.1:$PORT" host='127\\.0\\.0\\.1' f same=1
+    rm -rf "$new"
+    mkdir -p "$new"
+    cat > "$new/config" <<EOF
 #!/bin/bash
 # Sourced by /usr/bin/configure-chromium. Written by the apply hook of $CSDK_PKG for its tile.
 export CHROMIUM_CONFIG_INSTANCE_ID="$TILE"
@@ -60,11 +63,20 @@ EOF
         printf '"verticalOffsetForTopAppWindowBar":0,"appWindowBackgroundColorDefinition":"#050505 #050505 #050505",'
         printf '"isBackgroundMainlyDark":true,"supportScrollWheelNavigation":false,'
         printf '"allowBackgroundAudioWhenDismissed":false,"loadingTransitionMsBeforeShow":0,"zoom":{"default":0}}}\n'
-    } > "$dir/def/webapp.json"
-    printf '{"%s":{"title":"%s"}}\n' "$TILE" "$TITLE" > "$dir/def/webappLocData_en.json"
-    cp "$WEB/icon.png" "$dir/def/icon.png"
-    # QtCar reads the definition as its own user; hooks run with umask 0077.
-    chmod 755 "$dir" "$dir/def"
-    chmod 644 "$dir/def"/*
+    } > "$new/webapp.json"
+    printf '{"%s":{"title":"%s"}}\n' "$TILE" "$TITLE" > "$new/webappLocData_en.json"
+    cp "$WEB/icon.png" "$new/icon.png"
+    for f in config webapp.json webappLocData_en.json icon.png; do
+        cmp -s "$new/$f" "$dir/def/$f" || same=
+    done
+    if [ -z "$same" ]; then
+        rm -rf "$dir"
+        mkdir -p "$dir/def"
+        cp "$new"/* "$dir/def/"
+        # QtCar reads the definition as its own user; hooks run with umask 0077.
+        chmod 755 "$dir" "$dir/def"
+        chmod 644 "$dir/def"/*
+    fi
+    rm -rf "$new"
     api PUT /tiles/app "{\"dir\":\"$dir\"}" >/dev/null
 }

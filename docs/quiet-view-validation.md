@@ -779,6 +779,30 @@ schließt erst bei `WarningEscalatedChime`.
   halten“) über denselben Wert läuft (dafür gibt es eigene Werte wie
   `GUI_driverAttentionMonitoringActive`).
 
+## Flash und CPU schonen (alpha.35)
+
+Gemessen am 2026-12-01 im Stand (P, App zu) mit alpha.34, 5 Minuten lang: 0 Byte
+auf den Flash, 0,85 % CPU eines Kerns, 74,9 Mio. Lese- und 0,8 Mio.
+Schreibaufrufe am Tag.
+
+- **Lesen:** Der Scan nach Browser-Namespaces las alle 3 s den Namen jedes
+  Prozesses (`/proc/<pid>/comm`), bei 1275 Prozessen etwa 850 Lesevorgänge pro
+  Sekunde. Gebraucht wird er: Von 19 Browser-Prozessen lagen 2 Namespaces nicht
+  unter `/var/run/netns`. Jetzt liest er einen Namen nur für eine neue PID und
+  alle Namen einmal pro Minute, denn ein Prozess kann per exec zum Browser
+  werden (`TestBrowserProcsReadNamesOnce`).
+- **Aufwachen:** Die Schleife des Dienstes lief auch bei geschlossener App im
+  50-ms-Takt. Jetzt läuft sie dann einmal pro Sekunde. Das Öffnen der App weckt
+  sie sofort, in der Sitzung bleibt es bei 50 ms.
+- **Flash:** Im Stand schrieb der Dienst nichts. Beim Fahren mit offener App
+  schrieb er aber `turns.log` (eine Zeile pro Sekunde) und neue Kartenkacheln
+  nach `CSDK_STATE` (auf `/var`), dazu beim Lesen einer Kachel ihren
+  Zeitstempel. Beides liegt jetzt in `CSDK_RUN`, also im Arbeitsspeicher, und
+  ist nach einem Neustart des Autos leer. Was alpha.34 davon in `CSDK_STATE`
+  hatte, löscht der Dienst einmal (`TestLeaveFlash`). Die Optionen schreibt er
+  nur, wenn sich eine Wahl ändert. Der `apply`-Hook läuft bei jedem Start des
+  Autos und ersetzt die Kachel-Definition jetzt nur, wenn sie sich geändert hat.
+
 ## Am Auto offen
 
 1. Ob die App im Auto mit Cybertruck UI die Schrift des Cybertrucks zeigt
@@ -809,3 +833,5 @@ schließt erst bei `WarningEscalatedChime`.
 12. Ob die Wache auch bei vielen Paketen auf einmal die neue Version startet:
     Kommen die `run`-Skripte mehr als 2–4 s nach dem Token (am 14:11-Update
     9 s), startet sie womöglich noch einmal die alte Fassung.
+13. Ob alpha.35 im Stand weniger CPU braucht als alpha.34 (0,85 %) und weiter
+    nichts auf den Flash schreibt, auch beim Fahren mit offener App.
