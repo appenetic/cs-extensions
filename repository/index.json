@@ -414,6 +414,66 @@
       }
     },
     {
+      "id": "com.appenetic.quiet-turn-signal",
+      "version": "0.1.0-alpha.1",
+      "sdk": ">=1.0 <2",
+      "title": "Quiet Turn Signal (experimental)",
+      "published_unix": 1794614400,
+      "withdrawn": false,
+      "manifest": {
+        "schema": 1,
+        "id": "com.appenetic.quiet-turn-signal",
+        "version": "0.1.0-alpha.1",
+        "sdk": ">=1.0 <2",
+        "title": "Quiet Turn Signal (experimental)",
+        "summary": "As in FSD v15: the turn signal ticks three times, then keeps flashing quietly and ticks again with the next signal. Choose 1 to 10 ticks, or never quiet, on the package's page. Hazard lights keep their tick. In D, R and N; German or English.",
+        "authors": [
+          {
+            "name": "Appenetic",
+            "url": "https://github.com/appenetic/cs-extensions"
+          }
+        ],
+        "capabilities": [
+          "service",
+          "dv.read",
+          "panel",
+          "web.listen"
+        ],
+        "panel": {
+          "entry": "panel/settings-0.1.0-alpha.1.html",
+          "title": "Quiet Turn Signal",
+          "permissions": [
+            "data"
+          ]
+        },
+        "hooks": {
+          "apply": {
+            "run": "hooks/apply.sh",
+            "rerun": "in-place",
+            "phase": "late",
+            "timeout": 10
+          },
+          "remove": {
+            "run": "hooks/remove.sh",
+            "timeout": 10
+          },
+          "service": [
+            {
+              "id": "quiet",
+              "run": "hooks/quiet.sh",
+              "restart": "on-failure"
+            }
+          ]
+        }
+      },
+      "manifest_sha256": "ad7bd6681128366e7e65cdffbefb633489ba11fc2c0f9978b9563d55aa166bdd",
+      "archive": {
+        "url": "pool/211dc7a35e8a8d34798abb6e065383a5262d9e62e95fe1d4bcade92ec978b98c",
+        "sha256": "211dc7a35e8a8d34798abb6e065383a5262d9e62e95fe1d4bcade92ec978b98c",
+        "bytes": 9748480
+      }
+    },
+    {
       "id": "com.appenetic.quiet-view",
       "version": "0.1.0-alpha.35",
       "sdk": ">=1.0 <2",

@@ -18,3 +18,6 @@ __pycache__/
 
 # The quiet view service source stays local/private like the Claude source.
 /services/quiet-view/
+
+# The quiet turn signal service source stays local/private like the quiet view's.
+/services/quiet-turn-signal/

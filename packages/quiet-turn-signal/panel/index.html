@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiet Turn Signal</title>
+<style>
+html,body{margin:0;height:100%;background:#161616;color:#a2a2a2;font:16px "Universal Sans","Helvetica Neue",Arial,sans-serif}
+.release-version{display:none}
+#message{margin:0;padding:24px}
+iframe{display:block;width:100%;height:100%;border:0}
+</style></head><body><p id="message">…</p>
+<script>
+(function () {
+  'use strict';
+  // CoilShift shows this page in a sandboxed frame and answers it by
+  // postMessage. The page asks for the address of the service's own page
+  // ($CSDK_RUN/panel/page) and shows that page in a frame of its own: the
+  // service serves it from 127.0.0.1 in the browser's network namespace and
+  // keeps the choice.
+  var next = 0, pending = {}, frame = null;
+  window.addEventListener('message', function (event) {
+    var m = event.data;
+    if (event.source !== window.parent || !m || m.csdk !== 1 || !pending[m.id]) return;
+    var p = pending[m.id];
+    delete pending[m.id];
+    clearTimeout(p.timer);
+    if (m.error) p.reject(m.error); else p.resolve(m.result);
+  });
+  function request(method, params) {
+    return new Promise(function (resolve, reject) {
+      if (window.parent === window) { reject({ code: 'offline' }); return; }
+      var id = ++next;
+      pending[id] = { resolve: resolve, reject: reject, timer: setTimeout(function () {
+        delete pending[id];
+        reject({ code: 'timeout' });
+      }, 7000) };
+      window.parent.postMessage({ csdk: 1, id: id, method: method, params: params || {} }, '*');
+    });
+  }
+  function text(result) {
+    return typeof result === 'string' ? result : result && typeof result.text === 'string' ? result.text : '';
+  }
+  function connect() {
+    if (frame) return;
+    Promise.all([
+      request('data.get', { name: 'page' }),
+      request('theme').catch(function () { return null; })
+    ]).then(function (got) {
+      var page = JSON.parse(text(got[0]));
+      var url = new URL(page.ui_url);
+      if (page.schema !== 1 || url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port ||
+          url.pathname !== '/' || url.search || url.hash || url.username || url.password) throw new Error('page');
+      url.search = '?theme=' + (got[1] && got[1].mode === 'day' ? 'day' : 'night');
+      frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.referrerPolicy = 'no-referrer';
+      frame.title = document.title;
+      frame.src = url.href;
+      var message = document.getElementById('message');
+      message.parentNode.removeChild(message);
+      document.body.appendChild(frame);
+    }).catch(function () {
+      document.getElementById('message').textContent =
+        'Der Dienst startet noch … · The service is starting …';
+    });
+  }
+  connect();
+  setInterval(connect, 2000);
+})();
+</script></body></html>

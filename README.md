@@ -55,6 +55,18 @@ Schrift des Cybertrucks, wenn in CoilShift „Cybertruck UI“ an ist; im Feed
 heißt sie „Quiet View“. [Funktionsweise](packages/quiet-view/README.md) ·
 [Validierung](docs/quiet-view-validation.md).
 
+## Leiser Blinker (neu, experimentell)
+
+Wie in FSD v15: Der Blinker tickt ein paarmal und blinkt dann still weiter;
+mit dem nächsten Blinken tickt er wieder. Wie oft, 1 bis 10 Blinkzyklen
+(Standard 3) oder nie still, wählst du auf der Einstellungsseite des Pakets in
+CoilShift. Warnblinker ticken immer. Wirkt in D, R und N. Den Tick erzeugt
+der Verstärker selbst; das Paket schaltet über Teslas `audiod` dessen
+Blinker-Kanal stumm und wieder frei. Deutsch oder Englisch nach der Sprache
+des Autos; im Feed heißt es „Quiet Turn Signal“.
+[Funktionsweise](packages/quiet-turn-signal/README.md). Gebaut für Model Y
+(Juniper) mit AMD-MCU, Firmware 2026.32.7.
+
 ## Home Assistant Bridge
 
 New experimental package: [setup and limitations](packages/home-assistant/README.md).

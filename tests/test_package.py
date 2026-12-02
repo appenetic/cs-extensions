@@ -198,6 +198,39 @@ class Package(unittest.TestCase):
             self.assertIn(b'Go license', archive.extractfile('NOTICE').read())
             self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
 
+    def test_quiet_turn_signal_archive(self):
+        subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
+        entries = json.loads((ROOT / 'repository/index.json').read_text())['packages']
+        entry = next(e for e in entries if e['id'] == 'com.appenetic.quiet-turn-signal')
+        manifest = entry['manifest']
+        data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
+        # It reads DataValues and writes none. Its one setting lives on its own page:
+        # CoilShift shows repository packages no settings.
+        self.assertFalse([c for c in manifest['capabilities'] if c.startswith('dv.write')])
+        self.assertNotIn('settings', manifest)
+        self.assertEqual(manifest['panel']['permissions'], ['data'])
+        self.assertEqual([s['id'] for s in manifest['hooks']['service']], ['quiet'])
+        page = manifest['panel']['entry']
+        self.assertEqual(page, 'panel/settings-' + entry['version'] + '.html')
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(sorted(archive.getnames()),
+                             ['NOTICE', 'bin', 'bin/quiet-turn-signal-linux-amd64', 'coilshift.json', 'hooks',
+                              'hooks/apply.sh', 'hooks/quiet.sh', 'hooks/remove.sh', 'panel', page])
+            for hook in ['hooks/apply.sh', 'hooks/remove.sh', 'hooks/quiet.sh']:
+                self.assertEqual(archive.getmember(hook).mode, 0o755)
+            html = archive.extractfile(page).read().decode()
+            self.assertIn('Oberfläche ' + entry['version'], html)
+            # The panel frames only the service's own page on 127.0.0.1.
+            self.assertIn("url.hostname !== '127.0.0.1'", html)
+            # Removing the package unmutes the amplifier's turn signal channel.
+            self.assertIn(b'chime_mute int32:1 int32:0', archive.extractfile('hooks/remove.sh').read())
+            # A static x86-64 Linux binary; the Go source stays private.
+            binary = archive.extractfile('bin/quiet-turn-signal-linux-amd64').read()
+            self.assertEqual((binary[:6], binary[18:20]), (b'\x7fELF\x02\x01', b'\x3e\x00'))
+            self.assertIn(b'Go license', archive.extractfile('NOTICE').read())
+            self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
+
     def test_launcher_icons_match_teslas(self):
         # Tesla's own launcher icons are 180 px files with the icon on the middle
         # 88 x 88 px (from 46 px, corners about 11 px) and the rest transparent;

@@ -23,7 +23,8 @@ class PublicFeed(unittest.TestCase):
         cls.entry = next(e for e in cls.index['packages'] if e['id'] == feed.HOME_ASSISTANT)
         cls.claude = next(e for e in cls.index['packages'] if e['id'] == feed.CLAUDE)
         cls.welcome = [next(e for e in cls.index['packages'] if e['id'] == i)
-                       for i in [feed.WELCOME_ANIMATION, feed.WELCOME_PERFORMANCE, feed.WELCOME_LAUNCH, feed.QUIET_VIEW]]
+                       for i in [feed.WELCOME_ANIMATION, feed.WELCOME_PERFORMANCE, feed.WELCOME_LAUNCH, feed.QUIET_VIEW,
+                                 feed.QUIET_TURN_SIGNAL]]
 
     def test_export_is_only_runtime_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -35,8 +36,8 @@ class PublicFeed(unittest.TestCase):
                              | {'cs-extensions/pool/' + sha for sha in shas})
             index = json.loads((output / 'cs-extensions/index.json').read_text())
             self.assertEqual(sorted(e['id'] for e in index['packages']),
-                             [feed.CLAUDE, feed.HOME_ASSISTANT, feed.QUIET_VIEW, feed.WELCOME_ANIMATION, feed.WELCOME_LAUNCH,
-                              feed.WELCOME_PERFORMANCE])
+                             [feed.CLAUDE, feed.HOME_ASSISTANT, feed.QUIET_TURN_SIGNAL, feed.QUIET_VIEW,
+                              feed.WELCOME_ANIMATION, feed.WELCOME_LAUNCH, feed.WELCOME_PERFORMANCE])
             self.assertEqual([e['id'] for e in index['packages'] if e['withdrawn']], [feed.WELCOME_ANIMATION])
             self.assertEqual((output / 'cs-extensions/index.html').read_bytes(),
                              (output / 'cs-extensions/index.json').read_bytes())
@@ -93,7 +94,7 @@ class PublicFeed(unittest.TestCase):
                 feed.validate_package(entry, repo)
 
     def test_public_checkout_does_not_track_service_source(self):
-        for service in ['home-assistant', 'claude']:
+        for service in ['home-assistant', 'claude', 'quiet-view', 'quiet-turn-signal']:
             result = subprocess.run(['git', 'check-ignore', f'services/{service}/main.go'],
                                     cwd=ROOT, check=True, capture_output=True, text=True)
             self.assertEqual(result.stdout.strip(), f'services/{service}/main.go')

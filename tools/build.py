@@ -75,6 +75,14 @@ RELEASES = {
                     'lib/quiet.sh', 'bin', 'bin/quiet-linux-amd64', 'NOTICE', 'web', 'web/index.html',
                     'web/app.js', 'web/app.css', 'web/icon.png'},
     },
+    # Shell hooks, the Go service and the panel's host page; the settings page
+    # itself comes from the service. No README.
+    'com.appenetic.quiet-turn-signal': {
+        'entry': 'panel/settings-{version}.html',
+        'assets': [],
+        'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/quiet.sh', 'bin',
+                    'bin/quiet-turn-signal-linux-amd64', 'panel', 'NOTICE'},
+    },
 }
 
 
