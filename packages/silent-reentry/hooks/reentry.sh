@@ -19,7 +19,7 @@
 # Deinstallieren in hooks/remove.sh. Mehr in packages/silent-reentry/README.md
 # und AGENTS.md.
 
-csdk_status ok 'No script yet: this first alpha is only the frame.'
+audioctl pws-gain -20
 
 # <<< SILENT_REENTRY_SCRIPT ENDE: BIS HIER DEIN SHELLSKRIPT <<<
 # ==============================================================================
