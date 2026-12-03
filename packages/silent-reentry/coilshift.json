@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.silent-reentry",
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0-alpha.1",
   "sdk": ">=1.0 <2",
   "title": "Silent Reentry",
   "summary": "A shell script that runs as a service on the car. This first alpha is only the frame: it holds no script yet and changes nothing on the car.",
