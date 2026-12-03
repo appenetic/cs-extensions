@@ -18,8 +18,10 @@ WELCOME_PERFORMANCE = 'com.appenetic.welcome-performance'
 WELCOME_LAUNCH = 'com.appenetic.welcome-launch'
 QUIET_VIEW = 'com.appenetic.quiet-view'
 QUIET_TURN_SIGNAL = 'com.appenetic.quiet-turn-signal'
+SILENT_REENTRY = 'com.appenetic.silent-reentry'
 # Shell lifecycle adapters are intentionally readable; application logic is ELF,
-# except in the welcome packages, whose hooks are the whole package.
+# except in the welcome packages and Silent Reentry, whose scripts are the whole
+# package.
 WELCOME = {
     'runtime': {'coilshift.json', 'hooks/apply.sh', 'hooks/remove.sh', 'lib/intro.sh'},
     'directories': {'hooks', 'lib'},
@@ -69,16 +71,22 @@ RELEASES = {
         'assets': [],
         'binary': 'bin/quiet-turn-signal-linux-amd64',
     },
+    # A shell service and its helpers; no binary.
+    SILENT_REENTRY: {
+        'runtime': {'coilshift.json', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/reentry.sh', 'lib/reentry.sh'},
+        'directories': {'hooks', 'lib'},
+        'assets': [],
+    },
 }
 PUBLIC_README = '''# Appenetic CS package feed
 
 This export contains generated package artifacts only: the Home Assistant
-Bridge, Claude Code for the MCU, the two welcome animations, the quiet view and
-the quiet turn signal. The application source belongs in a separate private
-repository and is not included here. The first two contain a compiled Linux
-executable, their panel files and small, readable lifecycle scripts, as do the
-quiet view with its web page and the quiet turn signal with its panel page; the
-welcome animations are shell scripts only.
+Bridge, Claude Code for the MCU, the two welcome animations, the quiet view,
+the quiet turn signal and Silent Reentry. The application source belongs in a
+separate private repository and is not included here. The first two contain a
+compiled Linux executable, their panel files and small, readable lifecycle
+scripts, as do the quiet view with its web page and the quiet turn signal with
+its panel page; the welcome animations and Silent Reentry are shell scripts only.
 Compiled executables can still be reverse engineered.
 
 Feed path: `cs-extensions/index.json`
@@ -96,8 +104,8 @@ def digest(data):
 def validate_package(entry, repository):
     release = RELEASES.get(entry['id'])
     if not release:
-        raise ValueError('Only the Home Assistant, Claude, welcome animation, quiet view and quiet turn signal packages '
-                         'are approved for this feed')
+        raise ValueError('Only the Home Assistant, Claude, welcome animation, quiet view, quiet turn signal and '
+                         'Silent Reentry packages are approved for this feed')
     archive = entry['archive']
     sha = archive['sha256']
     if not re.fullmatch(r'[0-9a-f]{64}', sha) or archive['url'] != 'pool/' + sha:

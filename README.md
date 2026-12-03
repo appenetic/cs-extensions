@@ -67,6 +67,12 @@ des Autos; im Feed heißt es „Quiet Turn Signal“.
 [Funktionsweise](packages/quiet-turn-signal/README.md). Gebaut für Model Y
 (Juniper) mit AMD-MCU, Firmware 2026.32.7.
 
+## Silent Reentry (neu, experimentell)
+
+Ein Shellskript als CoilShift-Dienst: Es startet mit jedem Start des Autos und
+nach einem Absturz neu. alpha.1 ist nur der Rahmen, noch ohne Skript, und
+ändert am Auto nichts. [Wo das Skript hinkommt](packages/silent-reentry/README.md).
+
 ## Home Assistant Bridge
 
 New experimental package: [setup and limitations](packages/home-assistant/README.md).

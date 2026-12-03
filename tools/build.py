@@ -83,6 +83,11 @@ RELEASES = {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/quiet.sh', 'bin',
                     'bin/quiet-turn-signal-linux-amd64', 'panel', 'NOTICE'},
     },
+    # Shell only: the service is a script, with its helpers in lib. No README.
+    'com.appenetic.silent-reentry': {
+        'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/reentry.sh', 'lib',
+                    'lib/reentry.sh'},
+    },
 }
 
 

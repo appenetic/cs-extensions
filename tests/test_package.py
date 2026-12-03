@@ -231,6 +231,32 @@ class Package(unittest.TestCase):
             self.assertIn(b'Go license', archive.extractfile('NOTICE').read())
             self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
 
+    def test_silent_reentry_archive(self):
+        subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
+        entries = json.loads((ROOT / 'repository/index.json').read_text())['packages']
+        entry = next(e for e in entries if e['id'] == 'com.appenetic.silent-reentry')
+        manifest = entry['manifest']
+        data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
+        # A shell service and nothing else: no settings CoilShift would never show,
+        # no panel, no binary.
+        self.assertNotIn('settings', manifest)
+        self.assertNotIn('panel', manifest)
+        self.assertEqual(manifest['hooks']['service'],
+                         [{'id': 'reentry', 'run': 'hooks/reentry.sh', 'restart': 'on-failure'}])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(sorted(archive.getnames()),
+                             ['coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/reentry.sh', 'hooks/remove.sh',
+                              'lib', 'lib/reentry.sh'])
+            for hook in ['hooks/apply.sh', 'hooks/remove.sh', 'hooks/reentry.sh']:
+                self.assertEqual(archive.getmember(hook).mode, 0o755)
+            # The script goes between the markers; the frame around it stays.
+            service = archive.extractfile('hooks/reentry.sh').read().decode()
+            self.assertIn('. "$CSDK_PACKAGE_DIR/lib/reentry.sh"', service)
+            self.assertLess(service.index('SILENT_REENTRY_SCRIPT ANFANG'), service.index('SILENT_REENTRY_SCRIPT ENDE'))
+            self.assertTrue(service.rstrip().endswith('exit 0'))
+            self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
+
     def test_launcher_icons_match_teslas(self):
         # Tesla's own launcher icons are 180 px files with the icon on the middle
         # 88 x 88 px (from 46 px, corners about 11 px) and the rest transparent;

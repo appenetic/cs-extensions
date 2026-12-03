@@ -534,6 +534,56 @@
       }
     },
     {
+      "id": "com.appenetic.silent-reentry",
+      "version": "0.1.0-alpha.1",
+      "sdk": ">=1.0 <2",
+      "title": "Silent Reentry",
+      "published_unix": 1794614400,
+      "withdrawn": false,
+      "manifest": {
+        "schema": 1,
+        "id": "com.appenetic.silent-reentry",
+        "version": "0.1.0-alpha.1",
+        "sdk": ">=1.0 <2",
+        "title": "Silent Reentry",
+        "summary": "A shell script that runs as a service on the car. This first alpha is only the frame: it holds no script yet and changes nothing on the car.",
+        "authors": [
+          {
+            "name": "Appenetic",
+            "url": "https://github.com/appenetic/cs-extensions"
+          }
+        ],
+        "capabilities": [
+          "service"
+        ],
+        "hooks": {
+          "apply": {
+            "run": "hooks/apply.sh",
+            "rerun": "in-place",
+            "phase": "late",
+            "timeout": 10
+          },
+          "remove": {
+            "run": "hooks/remove.sh",
+            "timeout": 30
+          },
+          "service": [
+            {
+              "id": "reentry",
+              "run": "hooks/reentry.sh",
+              "restart": "on-failure"
+            }
+          ]
+        }
+      },
+      "manifest_sha256": "1fd4fa431093d002e249d07564ec8d0b38803bd7104a940ff5b86c886997a565",
+      "archive": {
+        "url": "pool/a3dbb076c474d658ec013bd8909b1c86324542476c7762ee09decd850e1de120",
+        "sha256": "a3dbb076c474d658ec013bd8909b1c86324542476c7762ee09decd850e1de120",
+        "bytes": 10240
+      }
+    },
+    {
       "id": "com.appenetic.welcome-animation",
       "version": "0.1.0-alpha.1",
       "sdk": ">=1.0 <2",
