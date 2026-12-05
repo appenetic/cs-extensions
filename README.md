@@ -73,6 +73,19 @@ Ein Shellskript als CoilShift-Dienst: Es startet mit jedem Start des Autos und
 nach einem Absturz neu. alpha.1 ist nur der Rahmen, noch ohne Skript, und
 ändert am Auto nichts. [Wo das Skript hinkommt](packages/silent-reentry/README.md).
 
+## Sitzmassage (neu, experimentell)
+
+Eine Massage über die Lordosenstütze des Fahrersitzes, mit eigener Kachel
+„Massage“ im Launcher, auch in D. Modi Welle, Rollen und Kneten, drei
+Stärken, drei Tempi und ein 15-Minuten-Timer. Danach steht die Lordose
+wieder, wo sie vorher war. Der Dienst setzt dieselben Lordosen-Anfragen wie
+der Schalter am Sitz, misst die Lordose zu Beginn ein und hält sie in einem
+Band um ihre Startlage. Greift der Fahrer am Sitz ein, hört er auf. Im Feed
+heißt das Paket „Seat Massage“.
+[Funktionsweise und Grenzen](packages/seat-massage/README.md). Gebaut für
+Model Y (Juniper) mit AMD-MCU, Firmware 2026.32.7. Mit jemandem im Sitz ist
+es noch nicht gelaufen.
+
 ## Home Assistant Bridge
 
 New experimental package: [setup and limitations](packages/home-assistant/README.md).

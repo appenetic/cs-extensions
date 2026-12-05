@@ -60,6 +60,17 @@ der Go-Lizenz, die Seite unter `web/` und die lesbaren Shell-Hooks. Der Export
 prüft das Binary als x86-64-ELF. Eine Sicherung des Go-Quelltexts liegt unter
 `../CS_Plugins-backup/quiet-view-src-alpha.6-2026-11-23.tgz`.
 
+## Sitzmassage (ab 2026-12-05)
+
+`com.appenetic.seat-massage` hat einen Go-Dienst wie die Quiet-Ansicht. Sein
+Quelltext liegt privat unter `services/seat-massage/`; dort schließt eine
+eigene `.gitignore` (`*`) ihn von Git aus. Veröffentlicht werden das
+Linux-Binary `bin/seat-massage-linux-amd64` (gebaut von
+`tools/build-seat-massage.sh`), die NOTICE mit der Go-Lizenz, die Seite unter
+`web/` und die lesbaren Shell-Hooks. Der Export prüft das Binary als
+x86-64-ELF. Eine Sicherung des Go-Quelltexts liegt unter
+`../CS_Plugins-backup/seat-massage-src-alpha.1-2026-12-05.tgz`.
+
 ## Build und Export
 
 Auf dem Entwicklungsrechner mit lokalem/private ausgechecktem Quellcode:

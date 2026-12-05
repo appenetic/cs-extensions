@@ -83,6 +83,12 @@ RELEASES = {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/quiet.sh', 'bin',
                     'bin/quiet-turn-signal-linux-amd64', 'panel', 'NOTICE'},
     },
+    # Shell hooks, the Go service and the app's page; no README.
+    'com.appenetic.seat-massage': {
+        'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/web.sh', 'bin',
+                    'bin/seat-massage-linux-amd64', 'NOTICE', 'web', 'web/index.html', 'web/app.js', 'web/app.css',
+                    'web/icon.png'},
+    },
     # Shell only: the service is a script, with its helpers in lib. No README.
     'com.appenetic.silent-reentry': {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/reentry.sh', 'lib',

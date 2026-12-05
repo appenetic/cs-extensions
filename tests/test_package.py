@@ -257,11 +257,48 @@ class Package(unittest.TestCase):
             self.assertTrue(service.rstrip().endswith('exit 0'))
             self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
 
+    def test_seat_massage_archive(self):
+        subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
+        entries = json.loads((ROOT / 'repository/index.json').read_text())['packages']
+        entry = next(e for e in entries if e['id'] == 'com.appenetic.seat-massage')
+        manifest = entry['manifest']
+        data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
+        # Its own tile and page; no settings CoilShift would never show, no
+        # DataValue writes through the car API.
+        self.assertNotIn('settings', manifest)
+        self.assertFalse([c for c in manifest['capabilities'] if c.startswith('dv.write')])
+        self.assertEqual(manifest['tile'], {'id': 'app', 'title': 'Massage', 'icon': 'web/icon.png', 'url': 'web:app'})
+        self.assertEqual(manifest['hooks']['service'], [{'id': 'web', 'run': 'hooks/web.sh', 'restart': 'on-failure'}])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(sorted(archive.getnames()),
+                             ['NOTICE', 'bin', 'bin/seat-massage-linux-amd64', 'coilshift.json', 'hooks',
+                              'hooks/apply.sh', 'hooks/remove.sh', 'hooks/web.sh', 'web', 'web/app.css',
+                              'web/app.js', 'web/icon.png', 'web/index.html'])
+            for hook in ['hooks/apply.sh', 'hooks/remove.sh', 'hooks/web.sh']:
+                self.assertEqual(archive.getmember(hook).mode, 0o755)
+            # Removing the package releases both lumbar requests, whatever a
+            # killed service left standing.
+            remove = archive.extractfile('hooks/remove.sh').read()
+            for name in [b'GUI_frontLeftSeatLumbarSupportRequest', b'GUI_frontLeftSeatLumbarHeightRequest']:
+                self.assertIn(name, remove)
+            self.assertIn(b'string:None', remove)
+            # The page loads no inline script or style, which its CSP forbids.
+            html = archive.extractfile('web/index.html').read().decode()
+            self.assertNotIn('<script>', html)
+            self.assertNotIn('style=', html)
+            self.assertNotIn('<style', html)
+            # A static x86-64 Linux binary; the Go source stays private.
+            binary = archive.extractfile('bin/seat-massage-linux-amd64').read()
+            self.assertEqual((binary[:6], binary[18:20]), (b'\x7fELF\x02\x01', b'\x3e\x00'))
+            self.assertIn(b'Go license', archive.extractfile('NOTICE').read())
+            self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
+
     def test_launcher_icons_match_teslas(self):
         # Tesla's own launcher icons are 180 px files with the icon on the middle
         # 88 x 88 px (from 46 px, corners about 11 px) and the rest transparent;
         # one that fills more looks up to twice their size in the launcher.
-        for package in ['claude', 'quiet-view']:
+        for package in ['claude', 'quiet-view', 'seat-massage']:
             width, height, rows = png_rgba(ROOT / 'packages' / package / 'web/icon.png')
             self.assertEqual((width, height), (180, 180), package)
             alpha = lambda x, y: rows[y][x * 4 + 3]

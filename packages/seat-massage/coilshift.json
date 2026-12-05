@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "com.appenetic.seat-massage",
+  "version": "0.1.0-alpha.1",
+  "sdk": ">=1.0 <2",
+  "title": "Seat Massage (experimental)",
+  "summary": "A massage from the driver seat's lumbar support: Wave, Roll or Knead, three strengths, three speeds, a 15-minute timer, and the lumbar goes back where it was. Own tile in the launcher, also in Drive. The lumbar pump runs far more than usual. German or English.",
+  "authors": [
+    {
+      "name": "Appenetic",
+      "url": "https://github.com/appenetic/cs-extensions"
+    }
+  ],
+  "capabilities": [
+    "service",
+    "tile",
+    "web.listen",
+    "bind",
+    "dv.read"
+  ],
+  "tile": {
+    "id": "app",
+    "title": "Massage",
+    "icon": "web/icon.png",
+    "url": "web:app"
+  },
+  "web": [
+    {
+      "name": "app",
+      "service": "web"
+    }
+  ],
+  "hooks": {
+    "apply": {
+      "run": "hooks/apply.sh",
+      "rerun": "in-place",
+      "phase": "late",
+      "timeout": 10
+    },
+    "remove": {
+      "run": "hooks/remove.sh",
+      "timeout": 10
+    },
+    "service": [
+      {
+        "id": "web",
+        "run": "hooks/web.sh",
+        "restart": "on-failure"
+      }
+    ]
+  }
+}

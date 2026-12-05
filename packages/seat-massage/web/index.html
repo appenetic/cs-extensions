@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Massage</title>
+<link rel="stylesheet" href="app.css">
+</head><body data-phase="idle" data-mode="0" data-move="">
+<header>
+  <h1 data-t="title">Massage</h1>
+  <div class="status" id="status" role="status"></div>
+</header>
+<main>
+  <section class="seat" aria-hidden="true">
+    <svg viewBox="0 0 300 360" class="seat-art">
+      <path class="seat-back" d="M86 26c-6 0-10 4-11 10l-10 196c0 9 6 16 15 17l118 6c9 0 15-6 16-14l14-200c1-8-5-15-13-15z"/>
+      <path class="seat-head" d="M104 4h80c8 0 13 6 12 14l-2 12H94l-2-12c-1-8 4-14 12-14z"/>
+      <path class="seat-cushion" d="M58 252c-6 0-11 5-11 11v26c0 7 5 12 12 12h178c10 0 17-8 15-18l-5-18c-2-8-9-13-17-13z"/>
+      <g class="zone">
+        <rect class="zone-frame" x="98" y="136" width="104" height="104" rx="18"/>
+        <circle class="node node-up" cx="150" cy="158" r="13"/>
+        <circle class="node node-mid" cx="150" cy="188" r="13"/>
+        <circle class="node node-down" cx="150" cy="218" r="13"/>
+        <circle class="pulse" cx="150" cy="188" r="36"/>
+      </g>
+    </svg>
+    <div class="timer" id="timer"></div>
+  </section>
+  <section class="controls">
+    <div class="group">
+      <div class="label" data-t="mode">Modus</div>
+      <div class="tiles" role="radiogroup">
+        <button type="button" class="tile" data-mode="0" role="radio">
+          <svg viewBox="0 0 48 48" class="glyph"><path d="M6 18c6-8 12-8 18 0s12 8 18 0M6 30c6-8 12-8 18 0s12 8 18 0"/></svg>
+          <span data-t="wave">Welle</span></button>
+        <button type="button" class="tile" data-mode="1" role="radio">
+          <svg viewBox="0 0 48 48" class="glyph"><circle cx="24" cy="24" r="13"/><path d="M33 9l4 7-8 1"/></svg>
+          <span data-t="roll">Rollen</span></button>
+        <button type="button" class="tile" data-mode="2" role="radio">
+          <svg viewBox="0 0 48 48" class="glyph"><circle cx="15" cy="24" r="6"/><circle cx="33" cy="24" r="6"/><path d="M15 12v4M33 12v4M15 32v4M33 32v4"/></svg>
+          <span data-t="knead">Kneten</span></button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="label"><span data-t="strength">Stärke</span><span class="value" id="strength-name"></span></div>
+      <div class="segments" role="radiogroup">
+        <button type="button" class="seg" data-strength="0" role="radio"><i class="bar b1"></i></button>
+        <button type="button" class="seg" data-strength="1" role="radio"><i class="bar b1"></i><i class="bar b2"></i></button>
+        <button type="button" class="seg" data-strength="2" role="radio"><i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i></button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="label"><span data-t="speed">Tempo</span><span class="value" id="speed-name"></span></div>
+      <div class="segments" role="radiogroup">
+        <button type="button" class="seg" data-speed="0" role="radio"><i class="chev"></i></button>
+        <button type="button" class="seg" data-speed="1" role="radio"><i class="chev"></i><i class="chev"></i></button>
+        <button type="button" class="seg" data-speed="2" role="radio"><i class="chev"></i><i class="chev"></i><i class="chev"></i></button>
+      </div>
+    </div>
+    <button type="button" class="go" id="go" data-t="start">Start</button>
+    <p class="note" id="note"></p>
+  </section>
+</main>
+<footer><span data-t="foot">Lordose des Fahrersitzes · höchstens 15 Minuten</span><span id="version"></span></footer>
+<script src="app.js"></script>
+</body></html>
