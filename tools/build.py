@@ -89,6 +89,11 @@ RELEASES = {
                     'bin/seat-massage-linux-amd64', 'NOTICE', 'web', 'web/index.html', 'web/app.js', 'web/app.css',
                     'web/icon.png'},
     },
+    # Shell hooks and the Go service; no page, no README.
+    'com.appenetic.wipers-off': {
+        'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/wipers.sh', 'bin',
+                    'bin/wipers-off-linux-amd64', 'NOTICE'},
+    },
     # Shell only: the service is a script, with its helpers in lib. No README.
     'com.appenetic.silent-reentry': {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/reentry.sh', 'lib',

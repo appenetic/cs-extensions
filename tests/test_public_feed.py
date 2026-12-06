@@ -24,7 +24,7 @@ class PublicFeed(unittest.TestCase):
         cls.claude = next(e for e in cls.index['packages'] if e['id'] == feed.CLAUDE)
         cls.welcome = [next(e for e in cls.index['packages'] if e['id'] == i)
                        for i in [feed.WELCOME_ANIMATION, feed.WELCOME_PERFORMANCE, feed.WELCOME_LAUNCH, feed.QUIET_VIEW,
-                                 feed.QUIET_TURN_SIGNAL, feed.SILENT_REENTRY, feed.SEAT_MASSAGE]]
+                                 feed.QUIET_TURN_SIGNAL, feed.SILENT_REENTRY, feed.SEAT_MASSAGE, feed.WIPERS_OFF]]
 
     def test_export_is_only_runtime_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -38,7 +38,7 @@ class PublicFeed(unittest.TestCase):
             self.assertEqual(sorted(e['id'] for e in index['packages']),
                              [feed.CLAUDE, feed.HOME_ASSISTANT, feed.QUIET_TURN_SIGNAL, feed.QUIET_VIEW,
                               feed.SEAT_MASSAGE, feed.SILENT_REENTRY, feed.WELCOME_ANIMATION, feed.WELCOME_LAUNCH,
-                              feed.WELCOME_PERFORMANCE])
+                              feed.WELCOME_PERFORMANCE, feed.WIPERS_OFF])
             self.assertEqual([e['id'] for e in index['packages'] if e['withdrawn']], [feed.WELCOME_ANIMATION])
             self.assertEqual((output / 'cs-extensions/index.html').read_bytes(),
                              (output / 'cs-extensions/index.json').read_bytes())

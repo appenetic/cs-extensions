@@ -71,6 +71,17 @@ Linux-Binary `bin/seat-massage-linux-amd64` (gebaut von
 x86-64-ELF. Eine Sicherung des Go-Quelltexts liegt unter
 `../CS_Plugins-backup/seat-massage-src-alpha.1-2026-12-05.tgz`.
 
+## Wischer bleiben aus (ab 2026-12-06)
+
+`com.appenetic.wipers-off` hat einen Go-Dienst wie die Sitzmassage. Sein
+Quelltext liegt privat unter `services/wipers-off/`; dort schließt eine eigene
+`.gitignore` (`*`) ihn von Git aus. Veröffentlicht werden das Linux-Binary
+`bin/wipers-off-linux-amd64` (gebaut von `tools/build-wipers-off.sh`), die
+NOTICE mit der Go-Lizenz und die lesbaren Shell-Hooks; eine Seite hat das
+Paket nicht. Der Export prüft das Binary als x86-64-ELF. Eine Sicherung des
+Go-Quelltexts liegt unter
+`../CS_Plugins-backup/wipers-off-src-alpha.1-2026-12-06.tgz`.
+
 ## Build und Export
 
 Auf dem Entwicklungsrechner mit lokalem/private ausgechecktem Quellcode:

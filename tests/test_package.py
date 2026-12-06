@@ -294,6 +294,39 @@ class Package(unittest.TestCase):
             self.assertIn(b'Go license', archive.extractfile('NOTICE').read())
             self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
 
+    def test_wipers_off_archive(self):
+        subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
+        entries = json.loads((ROOT / 'repository/index.json').read_text())['packages']
+        entry = next(e for e in entries if e['id'] == 'com.appenetic.wipers-off')
+        manifest = entry['manifest']
+        data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
+        # A service and nothing else: no settings CoilShift would never show, no
+        # page, and no DataValue writes through the car API, whose ledger lives
+        # on flash; the service writes the wiper request over D-Bus itself.
+        self.assertNotIn('settings', manifest)
+        self.assertNotIn('panel', manifest)
+        self.assertNotIn('tile', manifest)
+        self.assertEqual(manifest['capabilities'], ['service', 'dv.read'])
+        self.assertEqual(manifest['hooks']['service'],
+                         [{'id': 'wipers', 'run': 'hooks/wipers.sh', 'restart': 'on-failure'}])
+        # The listing has to say what the package costs: no wipers in rain.
+        self.assertIn('In rain the wipers then stay off during FSD', manifest['summary'])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(sorted(archive.getnames()),
+                             ['NOTICE', 'bin', 'bin/wipers-off-linux-amd64', 'coilshift.json', 'hooks',
+                              'hooks/apply.sh', 'hooks/remove.sh', 'hooks/wipers.sh'])
+            for hook in ['hooks/apply.sh', 'hooks/remove.sh', 'hooks/wipers.sh']:
+                self.assertEqual(archive.getmember(hook).mode, 0o755)
+            # The binary runs from the executable tmpfs, never from package storage.
+            service = archive.extractfile('hooks/wipers.sh').read()
+            self.assertIn(b'exec "$CSDK_RUN/wipers-off"', service)
+            # A static x86-64 Linux binary; the Go source stays private.
+            binary = archive.extractfile('bin/wipers-off-linux-amd64').read()
+            self.assertEqual((binary[:6], binary[18:20]), (b'\x7fELF\x02\x01', b'\x3e\x00'))
+            self.assertIn(b'Go license', archive.extractfile('NOTICE').read())
+            self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
+
     def test_launcher_icons_match_teslas(self):
         # Tesla's own launcher icons are 180 px files with the icon on the middle
         # 88 x 88 px (from 46 px, corners about 11 px) and the rest transparent;

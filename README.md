@@ -86,6 +86,18 @@ heißt das Paket „Seat Massage“.
 Model Y (Juniper) mit AMD-MCU, Firmware 2026.32.7. Mit jemandem im Sitz ist
 es noch nicht gelaufen.
 
+## Wischer bleiben aus (neu, experimentell)
+
+Startet FSD, stellt Tesla die Scheibenwischer von Off auf Auto, bei jedem
+FSD-Start, auch direkt nach dem Einsteigen. Das Paket stellt sie gleich wieder
+auf Off, einmal pro FSD-Start. Wählst du selbst Auto oder eine Stufe, bleibt
+das. Sitzt niemand auf dem Fahrersitz, tut es nichts. Die Kehrseite: Während
+FSD bleiben die Wischer auch bei Regen aus, bis du sie einschaltest. Im Feed
+heißt das Paket „Wipers Stay Off“.
+[Funktionsweise und Grenzen](packages/wipers-off/README.md). Gebaut für
+Model Y (Juniper) mit AMD-MCU, Firmware 2026.32.7. Ob das Off bis zum
+Bildschirm durchkommt, zeigt erst die erste FSD-Fahrt mit dem Paket.
+
 ## Home Assistant Bridge
 
 New experimental package: [setup and limitations](packages/home-assistant/README.md).
