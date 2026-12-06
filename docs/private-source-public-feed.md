@@ -82,6 +82,17 @@ Paket nicht. Der Export prüft das Binary als x86-64-ELF. Eine Sicherung des
 Go-Quelltexts liegt unter
 `../CS_Plugins-backup/wipers-off-src-alpha.1-2026-12-06.tgz`.
 
+## Beifahrer-Lüftung aus (ab 2026-12-06)
+
+`com.appenetic.passenger-vent-off` hat einen Go-Dienst wie „Wischer bleiben
+aus“. Sein Quelltext liegt privat unter `services/passenger-vent-off/`; dort
+schließt eine eigene `.gitignore` (`*`) ihn von Git aus. Veröffentlicht werden
+das Linux-Binary `bin/passenger-vent-off-linux-amd64` (gebaut von
+`tools/build-passenger-vent-off.sh`), die NOTICE mit der Go-Lizenz und die
+lesbaren Shell-Hooks. Der Export prüft das Binary als x86-64-ELF. Eine
+Sicherung des Go-Quelltexts liegt unter
+`../CS_Plugins-backup/passenger-vent-off-src-alpha.1-2026-12-06.tgz`.
+
 ## Build und Export
 
 Auf dem Entwicklungsrechner mit lokalem/private ausgechecktem Quellcode:

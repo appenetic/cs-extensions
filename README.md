@@ -98,6 +98,18 @@ heißt das Paket „Wipers Stay Off“.
 Model Y (Juniper) mit AMD-MCU, Firmware 2026.32.7. Ob das Off bis zum
 Bildschirm durchkommt, zeigt erst die erste FSD-Fahrt mit dem Paket.
 
+## Beifahrer-Lüftung aus (neu, experimentell)
+
+Hält die Lüftung auf der Beifahrerseite aus. Tesla schaltet sie wieder ein,
+sobald sich ein Beifahrer hinsetzt, und nach jedem Ausschalten der
+Klimaanlage; das Paket schaltet sie wieder aus, bei laufender Klimaanlage
+spätestens nach einer halben Sekunde. Im Hundemodus und beim
+Biowaffen-Schutz bleibt sie, wie Tesla sie stellt. Im Feed heißt das Paket
+„Passenger Vent Off“. [Funktionsweise und Grenzen](packages/passenger-vent-off/README.md).
+Gebaut für Model Y (Juniper) mit AMD-MCU, Firmware 2026.32.7. Ob die
+Klimasteuerung der geschriebenen Einstellung folgt, zeigt die erste Fahrt mit
+dem Paket.
+
 ## Home Assistant Bridge
 
 New experimental package: [setup and limitations](packages/home-assistant/README.md).

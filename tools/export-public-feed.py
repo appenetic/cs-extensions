@@ -21,6 +21,7 @@ QUIET_TURN_SIGNAL = 'com.appenetic.quiet-turn-signal'
 SILENT_REENTRY = 'com.appenetic.silent-reentry'
 SEAT_MASSAGE = 'com.appenetic.seat-massage'
 WIPERS_OFF = 'com.appenetic.wipers-off'
+PASSENGER_VENT_OFF = 'com.appenetic.passenger-vent-off'
 # Shell lifecycle adapters are intentionally readable; application logic is ELF,
 # except in the welcome packages and Silent Reentry, whose scripts are the whole
 # package.
@@ -83,6 +84,14 @@ RELEASES = {
         'binary': 'bin/seat-massage-linux-amd64',
     },
     # Shell hooks and the Go service; no page.
+    PASSENGER_VENT_OFF: {
+        'runtime': {'coilshift.json', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/vents.sh',
+                    'bin/passenger-vent-off-linux-amd64', 'NOTICE'},
+        'directories': {'hooks', 'bin'},
+        'assets': [],
+        'binary': 'bin/passenger-vent-off-linux-amd64',
+    },
+    # Shell hooks and the Go service; no page.
     WIPERS_OFF: {
         'runtime': {'coilshift.json', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/wipers.sh',
                     'bin/wipers-off-linux-amd64', 'NOTICE'},
@@ -101,13 +110,13 @@ PUBLIC_README = '''# Appenetic CS package feed
 
 This export contains generated package artifacts only: the Home Assistant
 Bridge, Claude Code for the MCU, the two welcome animations, the quiet view,
-the quiet turn signal, the seat massage, Wipers Stay Off and Silent Reentry.
-The application source belongs in a separate private repository and is not
-included here. The first two contain a compiled Linux executable, their panel
-files and small, readable lifecycle scripts, as do the quiet view and the seat
-massage with their web pages, the quiet turn signal with its panel page and
-Wipers Stay Off with its hooks alone; the welcome animations and Silent
-Reentry are shell scripts only.
+the quiet turn signal, the seat massage, Wipers Stay Off, Passenger Vent Off
+and Silent Reentry. The application source belongs in a separate private
+repository and is not included here. The first two contain a compiled Linux
+executable, their panel files and small, readable lifecycle scripts, as do the
+quiet view and the seat massage with their web pages, the quiet turn signal
+with its panel page and Wipers Stay Off and Passenger Vent Off with their hooks
+alone; the welcome animations and Silent Reentry are shell scripts only.
 Compiled executables can still be reverse engineered.
 
 Feed path: `cs-extensions/index.json`
@@ -126,7 +135,8 @@ def validate_package(entry, repository):
     release = RELEASES.get(entry['id'])
     if not release:
         raise ValueError('Only the Home Assistant, Claude, welcome animation, quiet view, quiet turn signal, '
-                         'seat massage, Wipers Stay Off and Silent Reentry packages are approved for this feed')
+                         'seat massage, Wipers Stay Off, Passenger Vent Off and Silent Reentry packages are approved '
+                         'for this feed')
     archive = entry['archive']
     sha = archive['sha256']
     if not re.fullmatch(r'[0-9a-f]{64}', sha) or archive['url'] != 'pool/' + sha:

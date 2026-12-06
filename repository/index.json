@@ -414,6 +414,57 @@
       }
     },
     {
+      "id": "com.appenetic.passenger-vent-off",
+      "version": "0.1.0-alpha.1",
+      "sdk": ">=1.0 <2",
+      "title": "Passenger Vent Off (experimental)",
+      "published_unix": 1794614400,
+      "withdrawn": false,
+      "manifest": {
+        "schema": 1,
+        "id": "com.appenetic.passenger-vent-off",
+        "version": "0.1.0-alpha.1",
+        "sdk": ">=1.0 <2",
+        "title": "Passenger Vent Off (experimental)",
+        "summary": "Keeps the vents on the passenger side off. Tesla turns them back on when a passenger sits down or the climate restarts; the package turns them off again within a second while the climate runs. Dog Mode and Bioweapon Defense stay as Tesla sets them. German or English.",
+        "authors": [
+          {
+            "name": "Appenetic",
+            "url": "https://github.com/appenetic/cs-extensions"
+          }
+        ],
+        "capabilities": [
+          "service",
+          "dv.read"
+        ],
+        "hooks": {
+          "apply": {
+            "run": "hooks/apply.sh",
+            "rerun": "in-place",
+            "phase": "late",
+            "timeout": 10
+          },
+          "remove": {
+            "run": "hooks/remove.sh",
+            "timeout": 10
+          },
+          "service": [
+            {
+              "id": "vents",
+              "run": "hooks/vents.sh",
+              "restart": "on-failure"
+            }
+          ]
+        }
+      },
+      "manifest_sha256": "96d36582cac8b9a70319773334e2c5de0fa6c6cedb03e7408cb83b41524aed5f",
+      "archive": {
+        "url": "pool/85d9cee8176c0e74adf83d73126481bff039ee38c8e2b2df930a8f3b4663765c",
+        "sha256": "85d9cee8176c0e74adf83d73126481bff039ee38c8e2b2df930a8f3b4663765c",
+        "bytes": 6748160
+      }
+    },
+    {
       "id": "com.appenetic.quiet-turn-signal",
       "version": "0.1.0-alpha.1",
       "sdk": ">=1.0 <2",

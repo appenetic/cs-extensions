@@ -90,6 +90,11 @@ RELEASES = {
                     'web/icon.png'},
     },
     # Shell hooks and the Go service; no page, no README.
+    'com.appenetic.passenger-vent-off': {
+        'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/vents.sh', 'bin',
+                    'bin/passenger-vent-off-linux-amd64', 'NOTICE'},
+    },
+    # Shell hooks and the Go service; no page, no README.
     'com.appenetic.wipers-off': {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/wipers.sh', 'bin',
                     'bin/wipers-off-linux-amd64', 'NOTICE'},
