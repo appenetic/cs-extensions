@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "repository": {
+    "name": "Appenetic Probe (test)",
+    "homepage": "https://github.com/appenetic/cs-extensions"
+  },
+  "generated_unix": 1794614400,
+  "packages": [
+    {
+      "id": "com.appenetic.bus-probe",
+      "version": "0.1.0-alpha.1",
+      "sdk": ">=1.0 <2",
+      "title": "Bus Probe (test)",
+      "published_unix": 1794614400,
+      "withdrawn": false,
+      "manifest": {
+        "schema": 1,
+        "id": "com.appenetic.bus-probe",
+        "version": "0.1.0-alpha.1",
+        "sdk": ">=1.0 <2",
+        "title": "Bus Probe (test)",
+        "summary": "Test only: checks whether CoilShift accepts a declared D-Bus call. Reads the gear once and reports allowed or refused. Changes nothing.",
+        "authors": [
+          {
+            "name": "Appenetic",
+            "url": "https://github.com/appenetic/cs-extensions"
+          }
+        ],
+        "capabilities": [
+          "service",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value"
+        ],
+        "hooks": {
+          "apply": {
+            "run": "hooks/apply.sh",
+            "rerun": "in-place",
+            "phase": "late",
+            "timeout": 10
+          },
+          "remove": {
+            "run": "hooks/remove.sh",
+            "timeout": 10
+          },
+          "service": [
+            {
+              "id": "probe",
+              "run": "hooks/probe.sh",
+              "restart": "on-failure"
+            }
+          ]
+        }
+      },
+      "manifest_sha256": "ecd1402665db320e707237d06a384229d3dc209a46c14429f5802cb76f0f60ba",
+      "archive": {
+        "url": "pool/038e350352b8d697a7eebb625c3071197a18a38ddbb52b21367f34aa8b750cbb",
+        "sha256": "038e350352b8d697a7eebb625c3071197a18a38ddbb52b21367f34aa8b750cbb",
+        "bytes": 10240
+      }
+    }
+  ]
+}
