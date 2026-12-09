@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "com.appenetic.welcome-launch",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "sdk": ">=1.0 <2",
   "title": "Welcome-Animation Launch Series (experimental)",
-  "summary": "Spielt beim Einsteigen die Launch-Series-Animation mit ihrem Ambientelicht. Ändert nur, was die Firmware fürs Intro wählt; Deinstallieren stellt den Werkszustand her.",
+  "summary": "Spielt beim Einsteigen die Launch-Series-Animation mit ihrem Ambientelicht. Ändert nur, was die Firmware fürs Intro wählt; Deinstallieren stellt den Werkszustand her. Unter CoilShift ab Release 65 wirkungslos: Pakete dürfen die Intro-Dateien nicht mehr überlagern.",
   "authors": [
     {
       "name": "Appenetic",
@@ -19,7 +19,7 @@
     "apply": {
       "run": "hooks/apply.sh",
       "rerun": "in-place",
-      "phase": "early",
+      "phase": "late",
       "timeout": 30
     },
     "remove": {

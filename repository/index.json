@@ -803,7 +803,7 @@
     },
     {
       "id": "com.appenetic.welcome-launch",
-      "version": "0.1.0-alpha.2",
+      "version": "0.1.0-alpha.3",
       "sdk": ">=1.0 <2",
       "title": "Welcome-Animation Launch Series (experimental)",
       "published_unix": 1794614400,
@@ -811,10 +811,10 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.welcome-launch",
-        "version": "0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
         "sdk": ">=1.0 <2",
         "title": "Welcome-Animation Launch Series (experimental)",
-        "summary": "Spielt beim Einsteigen die Launch-Series-Animation mit ihrem Ambientelicht. Ändert nur, was die Firmware fürs Intro wählt; Deinstallieren stellt den Werkszustand her.",
+        "summary": "Spielt beim Einsteigen die Launch-Series-Animation mit ihrem Ambientelicht. Ändert nur, was die Firmware fürs Intro wählt; Deinstallieren stellt den Werkszustand her. Unter CoilShift ab Release 65 wirkungslos: Pakete dürfen die Intro-Dateien nicht mehr überlagern.",
         "authors": [
           {
             "name": "Appenetic",
@@ -829,7 +829,7 @@
           "apply": {
             "run": "hooks/apply.sh",
             "rerun": "in-place",
-            "phase": "early",
+            "phase": "late",
             "timeout": 30
           },
           "remove": {
@@ -838,16 +838,16 @@
           }
         }
       },
-      "manifest_sha256": "52fffa2e72ae891da767a4338d9608a2c87f0e2499a2accc035aaead10cf9a48",
+      "manifest_sha256": "3ea839bc93eae55434f7536f8e79468b6915b3c5e21619b922f4cefe5516ec2d",
       "archive": {
-        "url": "pool/5a1c10740e1a2060d68d71969414de1cc4e0c390a5d7fb0fc4574f806182a240",
-        "sha256": "5a1c10740e1a2060d68d71969414de1cc4e0c390a5d7fb0fc4574f806182a240",
+        "url": "pool/c53e8d44a3d59fec3a6897d430be7f9f34e2df480f9a2891f15d65fdc83f4e47",
+        "sha256": "c53e8d44a3d59fec3a6897d430be7f9f34e2df480f9a2891f15d65fdc83f4e47",
         "bytes": 20480
       }
     },
     {
       "id": "com.appenetic.welcome-performance",
-      "version": "0.1.0-alpha.2",
+      "version": "0.1.0-alpha.3",
       "sdk": ">=1.0 <2",
       "title": "Welcome-Animation Performance (experimental)",
       "published_unix": 1794614400,
@@ -855,10 +855,10 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.welcome-performance",
-        "version": "0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
         "sdk": ">=1.0 <2",
         "title": "Welcome-Animation Performance (experimental)",
-        "summary": "Spielt beim Einsteigen die Performance-Animation mit ihrem Ambientelicht. Ändert nur, was die Firmware fürs Intro wählt; Deinstallieren stellt den Werkszustand her.",
+        "summary": "Spielt beim Einsteigen die Performance-Animation mit ihrem Ambientelicht. Ändert nur, was die Firmware fürs Intro wählt; Deinstallieren stellt den Werkszustand her. Unter CoilShift ab Release 65 wirkungslos: Pakete dürfen die Intro-Dateien nicht mehr überlagern.",
         "authors": [
           {
             "name": "Appenetic",
@@ -873,7 +873,7 @@
           "apply": {
             "run": "hooks/apply.sh",
             "rerun": "in-place",
-            "phase": "early",
+            "phase": "late",
             "timeout": 30
           },
           "remove": {
@@ -882,10 +882,10 @@
           }
         }
       },
-      "manifest_sha256": "d7408c95fd9409dae8f91a498b7b61695900ef76b12c4343667f75706af8a2b0",
+      "manifest_sha256": "ac72594d4399b2b27886768fe052a8e2adf649da6c53f45669964601d0be01ec",
       "archive": {
-        "url": "pool/631c0cb5d21ec94fe62b30f7d8a9279f29cbab7011ec57163d4a5090094c94a7",
-        "sha256": "631c0cb5d21ec94fe62b30f7d8a9279f29cbab7011ec57163d4a5090094c94a7",
+        "url": "pool/6ddb7997a81490026d69f30841cffb9f9ba8c23eb72a78369903d7519ab20c66",
+        "sha256": "6ddb7997a81490026d69f30841cffb9f9ba8c23eb72a78369903d7519ab20c66",
         "bytes": 20480
       }
     },

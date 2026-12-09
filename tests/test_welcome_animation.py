@@ -167,6 +167,8 @@ class WelcomeAnimation(unittest.TestCase):
     def status(self, kind):
         return json.loads((self.daemon / f'com.appenetic.welcome-{kind}.status').read_text())
 
+    # Since CoilShift release 65 a failing hook holds back the activation of
+    # every patch on the car, so every outcome ends with 0; the status tells.
     def apply(self, kind, code=0):
         result = self.hook(kind)
         self.assertEqual(result.returncode, code, result.stderr)
@@ -258,7 +260,7 @@ class WelcomeAnimation(unittest.TestCase):
     def test_second_package_leaves_the_first_alone(self):
         self.apply('performance')
         active = self.snapshot()
-        status = self.apply('launch', code=1)
+        status = self.apply('launch')
         self.assertEqual(status['state'], 'failed')
         self.assertIn('andere Welcome-Animation', status['reason'])
         self.assertEqual(self.snapshot(), active)
@@ -281,7 +283,7 @@ class WelcomeAnimation(unittest.TestCase):
         self.apply('performance')
         self.write('etc/tvideo.env', 'FILE_SUFFIX=""\n')
         self.originals['etc/tvideo.env'] = self.snapshot()['etc/tvideo.env']
-        status = self.apply('performance', code=10)
+        status = self.apply('performance')
         self.assertEqual(status['state'], 'unsupported')
         self.assert_stock()
         self.assertEqual(len(self.restarts()), 2, 'QtCar still holds the performance light')
@@ -289,7 +291,7 @@ class WelcomeAnimation(unittest.TestCase):
     def test_missing_video_changes_nothing(self):
         (self.root / 'usr/tesla/UI/assets/videos/vehicle-intro-launch.mp4').unlink()
         del self.originals['usr/tesla/UI/assets/videos/vehicle-intro-launch.mp4']
-        status = self.apply('launch', code=10)
+        status = self.apply('launch')
         self.assertEqual(status['state'], 'unsupported')
         self.assert_stock()
 
@@ -308,22 +310,30 @@ class WelcomeAnimation(unittest.TestCase):
         self.assertEqual(self.restarts(), [])
 
     def test_refused_overlay_leaves_the_factory_state(self):
+        # CoilShift 65 refuses these overlays to every confined package.
         result = self.hook('performance', refuse='vehicle-intro-1')
-        self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertEqual(self.status('performance')['state'], 'failed')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        status = self.status('performance')
+        self.assertEqual(status['state'], 'unsupported')
+        self.assertIn('Release 65', status['reason'])
         self.assert_stock()
+
+    def test_an_unexpected_error_still_ends_well(self):
+        (self.bin / 'curl').unlink()
+        result = self.hook('performance')
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_two_tvideo_lines_are_refused(self):
         path = self.root / 'etc/sv/vehicle-intro/run'
         self.write('etc/sv/vehicle-intro/run', path.read_text() + '. /etc/tvideo.env\n', 0o700)
         self.originals['etc/sv/vehicle-intro/run'] = path.read_bytes()
         result = self.hook('performance')
-        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_stock()
 
     def test_unknown_package_id_changes_nothing(self):
         result = self.hook('performance', pkg='com.appenetic.welcome-standard')
-        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_stock()
 
     def test_packages_share_their_code(self):

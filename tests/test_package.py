@@ -163,6 +163,9 @@ class Package(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
             # Overlays and a parked UI restart only: no DataValue is written.
             self.assertEqual(manifest['capabilities'], ['overlay', 'restart:ui'])
+            # A failing early hook held back CoilShift 65's activation of every
+            # patch on the car; this one runs late.
+            self.assertEqual(manifest['hooks']['apply']['phase'], 'late')
             self.assertNotIn('service', manifest['hooks'])
             self.assertNotIn('settings', manifest)
             with tarfile.open(fileobj=io.BytesIO(data)) as archive:
