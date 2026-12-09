@@ -420,6 +420,49 @@
       }
     },
     {
+      "id": "com.appenetic.isa-chime-off",
+      "version": "0.1.0-alpha.1",
+      "sdk": ">=1.0 <2",
+      "title": "ISA Chime Off (experimental)",
+      "published_unix": 1794614400,
+      "withdrawn": false,
+      "manifest": {
+        "schema": 1,
+        "id": "com.appenetic.isa-chime-off",
+        "version": "0.1.0-alpha.1",
+        "sdk": ">=1.0 <2",
+        "title": "ISA Chime Off (experimental)",
+        "summary": "Keeps the speed warning chime of Intelligent Speed Assistance (ISA) muted on every drive. CoilShift holds the mute and sets it again within 5 s whenever the car resets it. The warning on the screen stays. Uninstalling unmutes it.",
+        "authors": [
+          {
+            "name": "Appenetic",
+            "url": "https://github.com/appenetic/cs-extensions"
+          }
+        ],
+        "capabilities": [
+          "dv.write:GUI_ISASpeedingChimeMuted"
+        ],
+        "hooks": {
+          "apply": {
+            "run": "hooks/apply.sh",
+            "rerun": "in-place",
+            "phase": "late",
+            "timeout": 10
+          },
+          "remove": {
+            "run": "hooks/remove.sh",
+            "timeout": 10
+          }
+        }
+      },
+      "manifest_sha256": "d02459aca041468cf24dde981a9c014cb93cd8a86c0237bdfff9cd0e272c3cd1",
+      "archive": {
+        "url": "pool/7d6b02d59628d5cfc62c3a8befa408d8a4b96c2a18704202989ab9cfec5995de",
+        "sha256": "7d6b02d59628d5cfc62c3a8befa408d8a4b96c2a18704202989ab9cfec5995de",
+        "bytes": 10240
+      }
+    },
+    {
       "id": "com.appenetic.passenger-vent-off",
       "version": "0.1.0-alpha.2",
       "sdk": ">=1.0 <2",

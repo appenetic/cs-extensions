@@ -99,6 +99,10 @@ RELEASES = {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/wipers.sh', 'bin',
                     'bin/wipers-off-linux-amd64', 'NOTICE'},
     },
+    # Shell only: two hooks around CoilShift's hold of one DataValue. No README.
+    'com.appenetic.isa-chime-off': {
+        'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh'},
+    },
     # Shell only: the service is a script, with its helpers in lib. No README.
     'com.appenetic.silent-reentry': {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/reentry.sh', 'lib',

@@ -285,6 +285,26 @@ class Package(unittest.TestCase):
             self.assertTrue(service.rstrip().endswith('exit 0'))
             self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
 
+    def test_isa_chime_off_archive(self):
+        subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
+        entries = json.loads((ROOT / 'repository/index.json').read_text())['packages']
+        entry = next(e for e in entries if e['id'] == 'com.appenetic.isa-chime-off')
+        manifest = entry['manifest']
+        data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
+        # CoilShift holds the value: no service, and a write of exactly this one
+        # DataValue. A failing early hook held back CoilShift 65's activation of
+        # every patch on the car; this one runs late.
+        self.assertEqual(manifest['capabilities'], ['dv.write:GUI_ISASpeedingChimeMuted'])
+        self.assertNotIn('service', manifest['hooks'])
+        self.assertNotIn('settings', manifest)
+        self.assertEqual(manifest['hooks']['apply']['phase'], 'late')
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(sorted(archive.getnames()), ['coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh'])
+            for hook in ['hooks/apply.sh', 'hooks/remove.sh']:
+                self.assertEqual(archive.getmember(hook).mode, 0o755)
+            self.assertEqual(json.load(archive.extractfile('coilshift.json')), manifest)
+
     def test_seat_massage_archive(self):
         subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
         entries = json.loads((ROOT / 'repository/index.json').read_text())['packages']
