@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "id": "com.appenetic.home-assistant",
-  "version": "0.1.0-alpha.21",
+  "version": "0.1.0-alpha.22",
   "sdk": ">=1.0 <2",
   "title": "Home Assistant Bridge (experimental)",
-  "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über HTTPS an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
+  "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über den Nabu-Casa-Webhook an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
   "authors": [
     {
       "name": "Appenetic",
@@ -17,7 +17,8 @@
     "panel",
     "vehicle.read",
     "web.listen",
-    "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation"
+    "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation",
+    "net.outbound:hooks.nabu.casa:443"
   ],
   "settings": [
     {
@@ -153,7 +154,7 @@
     ]
   },
   "panel": {
-    "entry": "panel/settings-0.1.0-alpha.21.html",
+    "entry": "panel/settings-0.1.0-alpha.22.html",
     "title": "Home Assistant · Einstellungen",
     "permissions": [
       "settings.read",

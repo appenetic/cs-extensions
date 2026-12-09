@@ -226,7 +226,7 @@
     },
     {
       "id": "com.appenetic.home-assistant",
-      "version": "0.1.0-alpha.21",
+      "version": "0.1.0-alpha.22",
       "sdk": ">=1.0 <2",
       "title": "Home Assistant Bridge (experimental)",
       "published_unix": 1794614400,
@@ -234,10 +234,10 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.home-assistant",
-        "version": "0.1.0-alpha.21",
+        "version": "0.1.0-alpha.22",
         "sdk": ">=1.0 <2",
         "title": "Home Assistant Bridge (experimental)",
-        "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über HTTPS an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
+        "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über den Nabu-Casa-Webhook an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
         "authors": [
           {
             "name": "Appenetic",
@@ -250,7 +250,8 @@
           "panel",
           "vehicle.read",
           "web.listen",
-          "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation"
+          "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation",
+          "net.outbound:hooks.nabu.casa:443"
         ],
         "settings": [
           {
@@ -386,7 +387,7 @@
           ]
         },
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.21.html",
+          "entry": "panel/settings-0.1.0-alpha.22.html",
           "title": "Home Assistant · Einstellungen",
           "permissions": [
             "settings.read",
@@ -411,11 +412,11 @@
           ]
         }
       },
-      "manifest_sha256": "0c33a1246b593807d6918a6462dae0d564de8e1510499d91759a48c71d8c9bc7",
+      "manifest_sha256": "df2cd009ae256c34443c114eede8c01418fe870925459ea3b46056037fd2bda7",
       "archive": {
-        "url": "pool/02bc87d92e89da2a32f684846c06d50341f19ae54dd5645ec0ed4012602cffff",
-        "sha256": "02bc87d92e89da2a32f684846c06d50341f19ae54dd5645ec0ed4012602cffff",
-        "bytes": 8601600
+        "url": "pool/a9a9f221f6ac04e8c4dc8b97c61400cd2b07b7adde4ac5648759d9a355078924",
+        "sha256": "a9a9f221f6ac04e8c4dc8b97c61400cd2b07b7adde4ac5648759d9a355078924",
+        "bytes": 8642560
       }
     },
     {

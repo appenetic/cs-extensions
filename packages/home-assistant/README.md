@@ -418,3 +418,33 @@ auch unterwegs die Ladeleistung.
 Steht im Energie-Dashboard schon ein Zähler für die Wallbox, würde ein
 zusätzliches Gerät mit diesem Sensor dieselbe Energie doppelt zählen. Dann
 entweder den alten Zähler ersetzen oder diesen Sensor nur zur Kontrolle nutzen.
+
+## Nabu-Casa-Webhook (ab alpha.22)
+
+Seit CoilShift Release 65 erreicht ein Paket nur Hosts, die sein Manifest mit
+genauem Namen nennt. Die Adresse deiner Instanz (`….ui.nabu.casa`) ist für
+jeden Nutzer eine andere und lässt sich so nicht freigeben. Nabu Casas
+Webhooks haben dagegen einen festen Host für alle: `hooks.nabu.casa`.
+
+- Die Bridge meldet das Auto einmal als „mobile_app“-Gerät bei Home Assistant
+  an und sendet danach alles über dessen Cloudhook: `register_sensor`,
+  `update_sensor_states`, `update_location` und `get_zones` für zone.home.
+- Gerät und Sensoren heißen so, dass Home Assistant dieselben Entitäts-IDs
+  vergibt wie bisher (`device_tracker.<präfix>`, `sensor.<präfix>_soc`, …).
+  Dashboards, Automationen und das Energie-Dashboard bleiben verbunden, die
+  Energie-Statistik läuft unter derselben ID weiter. Die Anzeigenamen sind
+  englisch („Coilshift Car Soc“); in Home Assistant lassen sie sich ändern.
+- Ob zu Hause oder unterwegs, entscheidet beim Tracker jetzt Home Assistant
+  selbst anhand seiner Zonen. Die Diagnose-Attribute des alten Trackers
+  (`gps_source`, `gear` …) gibt es nicht mehr; die Werte stehen in den Sensoren.
+- Die Anmeldung muss deine Instanz erreichen, was der Dienst unter CoilShift 65
+  nicht darf. Sie läuft einmal von Hand als root auf dem Auto:
+  `CSDK_STATE=/var/lib/coilshift/state/com.appenetic.home-assistant/data
+  CSDK_SETTINGS=/run/coilshift/pkgs/com.appenetic.home-assistant/settings
+  /run/coilshift/pkgs/com.appenetic.home-assistant/data/bridge register`,
+  danach `chown 61002:61002` auf `connection.enc` und einen Neustart des Dienstes.
+  Sie löscht vorher die alten REST-Zustände, damit die IDs frei sind, und legt
+  nur die Cloudhook-URL und die Geräte-ID verschlüsselt in der privaten
+  Konfiguration ab. Ohne Home Assistant Cloud gibt es keinen Cloudhook.
+- Ist das Gerät in Home Assistant gelöscht, meldet der Dienst „failed“; dann
+  muss die Anmeldung erneut laufen.
