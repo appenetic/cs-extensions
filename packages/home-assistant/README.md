@@ -452,3 +452,11 @@ Webhooks haben dagegen einen festen Host für alle: `hooks.nabu.casa`.
   für ungültig), merkt sich die Geräte-ID schon vor der Anmeldung, damit ein zweiter
   Versuch dasselbe Gerät aktualisiert, und entfernt vor der ersten Anmeldung ein
   liegengebliebenes mobile_app-Gerät desselben Namens (nur mit Administrator-Token).
+- Seit alpha.24 übersteht die Bridge den Wechsel von WLAN zu LTE beim Losfahren. Die
+  HTTP/2-Verbindung zu `hooks.nabu.casa` war danach tot, aber nicht geschlossen, und jeder
+  weitere Aufruf wartete auf sie, bis der Kernel aufgab: auf einer Fahrt 18 Minuten ohne
+  Werte. Jetzt prüft ein Ping eine stille Verbindung (15 s, Antwort binnen 5 s), und nach
+  einem fehlgeschlagenen Zyklus baut der nächste eine neue auf. Ein einzelner verlorener
+  Zyklus ändert den Status nicht mehr: „degraded“ erst nach drei Fehlschlägen in Folge,
+  denn jede Statusmeldung schreibt CoilShifts Zustandsdatei auf den Flash neu. Über den
+  Cloudhook versucht es die Bridge spätestens jede Minute wieder (vorher bis zu 5 Minuten).
