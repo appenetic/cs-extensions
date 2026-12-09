@@ -226,7 +226,7 @@
     },
     {
       "id": "com.appenetic.home-assistant",
-      "version": "0.1.0-alpha.22",
+      "version": "0.1.0-alpha.23",
       "sdk": ">=1.0 <2",
       "title": "Home Assistant Bridge (experimental)",
       "published_unix": 1794614400,
@@ -234,7 +234,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.home-assistant",
-        "version": "0.1.0-alpha.22",
+        "version": "0.1.0-alpha.23",
         "sdk": ">=1.0 <2",
         "title": "Home Assistant Bridge (experimental)",
         "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über den Nabu-Casa-Webhook an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
@@ -387,7 +387,7 @@
           ]
         },
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.22.html",
+          "entry": "panel/settings-0.1.0-alpha.23.html",
           "title": "Home Assistant · Einstellungen",
           "permissions": [
             "settings.read",
@@ -412,10 +412,10 @@
           ]
         }
       },
-      "manifest_sha256": "df2cd009ae256c34443c114eede8c01418fe870925459ea3b46056037fd2bda7",
+      "manifest_sha256": "5a3c83ffee4b88d163e18ef66df42ca688da1c2ab28779c3fa88bed8bf202132",
       "archive": {
-        "url": "pool/a9a9f221f6ac04e8c4dc8b97c61400cd2b07b7adde4ac5648759d9a355078924",
-        "sha256": "a9a9f221f6ac04e8c4dc8b97c61400cd2b07b7adde4ac5648759d9a355078924",
+        "url": "pool/4ea5877460e7d9411968e8153f3cf309979161c4e733f84ca8f24d86c1d0c1df",
+        "sha256": "4ea5877460e7d9411968e8153f3cf309979161c4e733f84ca8f24d86c1d0c1df",
         "bytes": 8642560
       }
     },

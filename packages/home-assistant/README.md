@@ -448,3 +448,7 @@ Webhooks haben dagegen einen festen Host für alle: `hooks.nabu.casa`.
   Konfiguration ab. Ohne Home Assistant Cloud gibt es keinen Cloudhook.
 - Ist das Gerät in Home Assistant gelöscht, meldet der Dienst „failed“; dann
   muss die Anmeldung erneut laufen.
+- Seit alpha.23 nimmt die Anmeldung Cloudhooks mit `=`-Auffüllung an (alpha.22 hielt sie
+  für ungültig), merkt sich die Geräte-ID schon vor der Anmeldung, damit ein zweiter
+  Versuch dasselbe Gerät aktualisiert, und entfernt vor der ersten Anmeldung ein
+  liegengebliebenes mobile_app-Gerät desselben Namens (nur mit Administrator-Token).
