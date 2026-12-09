@@ -8,7 +8,7 @@
   "packages": [
     {
       "id": "com.appenetic.bus-probe",
-      "version": "0.1.0-alpha.3",
+      "version": "0.1.0-alpha.4",
       "sdk": ">=1.0 <2",
       "title": "Bus Probe (test)",
       "published_unix": 1794614400,
@@ -16,7 +16,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.bus-probe",
-        "version": "0.1.0-alpha.3",
+        "version": "0.1.0-alpha.4",
         "sdk": ">=1.0 <2",
         "title": "Bus Probe (test)",
         "summary": "Test only: checks whether CoilShift accepts a declared D-Bus call. Reads the gear once and reports allowed or refused. Changes nothing.",
@@ -34,7 +34,10 @@
           "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation",
           "dbus.call:com.tesla.AudiodService/com.tesla.AudiodService.chime_mute",
           "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePause",
-          "net.exempt"
+          "net.exempt",
+          "overlay",
+          "net.outbound:*.github.io:443",
+          "net.outbound:*.ui.nabu.casa:443"
         ],
         "hooks": {
           "apply": {
@@ -56,10 +59,10 @@
           ]
         }
       },
-      "manifest_sha256": "bb65c366d0873c089282856e8bb921b3990aa6abddaec5c87ff3d3d8add2e915",
+      "manifest_sha256": "9d8bfb42c16c21a172b022ddc29a8726eda5e2f4a88ee464da03bf6df62ece34",
       "archive": {
-        "url": "pool/f4299f6b19cef1d98d327e1943b9339b4f6a34547b0606d5ce90d4771179b91e",
-        "sha256": "f4299f6b19cef1d98d327e1943b9339b4f6a34547b0606d5ce90d4771179b91e",
+        "url": "pool/e327afa12e0e71d45405161f8f0575140d64bb9361b04579ab4e2e3b413a8a76",
+        "sha256": "e327afa12e0e71d45405161f8f0575140d64bb9361b04579ab4e2e3b413a8a76",
         "bytes": 10240
       }
     }
