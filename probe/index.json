@@ -8,7 +8,7 @@
   "packages": [
     {
       "id": "com.appenetic.bus-probe",
-      "version": "0.1.0-alpha.6",
+      "version": "0.1.0-alpha.7",
       "sdk": ">=1.0 <2",
       "title": "Bus Probe (test)",
       "published_unix": 1794614400,
@@ -16,7 +16,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.bus-probe",
-        "version": "0.1.0-alpha.6",
+        "version": "0.1.0-alpha.7",
         "sdk": ">=1.0 <2",
         "title": "Bus Probe (test)",
         "summary": "Test only: checks whether CoilShift accepts a declared D-Bus call. Reads the gear once and reports allowed or refused. Changes nothing.",
@@ -58,10 +58,10 @@
           ]
         }
       },
-      "manifest_sha256": "6215f52f603ffff2457ada7a97211615adf718669e4d77a9196b0743bfbaff1e",
+      "manifest_sha256": "950f173872f75b37fcd40048f9580922effd3dfbaadcf5c690b1d8813ea88675",
       "archive": {
-        "url": "pool/a151aedc50107108d1b3aa371c04998614b1acfc04e77828ff4561e68f61c444",
-        "sha256": "a151aedc50107108d1b3aa371c04998614b1acfc04e77828ff4561e68f61c444",
+        "url": "pool/d168e62bb4f328763a9d7430e240e333505d8e42b3529737762f9d6d5c24f7c0",
+        "sha256": "d168e62bb4f328763a9d7430e240e333505d8e42b3529737762f9d6d5c24f7c0",
         "bytes": 10240
       }
     }
