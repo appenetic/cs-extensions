@@ -41,10 +41,13 @@ Firmware 2026.32.7: eine Fahrt mit vier FSD-Starts, die DataValues alle 0,25 s
   war es FSD. Dann öffnet der Dienst den System-D-Bus und prüft, dass jemand
   auf dem Fahrersitz sitzt (`VAPI_driverPresent`) und die Wischer noch auf
   Auto stehen.
-- Er setzt sie über Teslas Diagnose-Schnittstelle auf Off
-  (`com.tesla.Debug.set_data_value`, wie Teslas eigenes Werkzeug `sdv`), aber
-  nur, solange sie `^Auto$` lesen. Eine Stufe, die du inzwischen gewählt hast,
-  bleibt so stehen.
+- Er liest den Wert direkt davor noch einmal und setzt ihn nur, wenn er dann
+  noch Auto ist, über Teslas Diagnose-Schnittstelle auf Off
+  (`com.tesla.Debug.set_data_value`, wie Teslas eigenes Werkzeug `sdv`). Eine
+  Stufe, die du inzwischen gewählt hast, bleibt so stehen. Seit CoilShift
+  Release 65 nimmt CoilShift nur noch Schreibaufrufe ohne Bedingung an; das
+  Manifest meldet jeden D-Bus-Aufruf und das Schreibrecht für
+  `GUI_wiperRequest` an.
 - Danach liest er 4 s lang `VAPI_wiperStalk`. Meldet die Wischersteuerung
   Off, ist das Off angekommen. QtCarServers eigene Kopie von
   `GUI_wiperRequest` zeigt nach dem Schreiben immer Off, auch wenn es nirgends
@@ -65,7 +68,7 @@ trockener Scheibe wischen sie in der Zeit nicht.
   MCU ist keine x86_64.
 - Pro FSD-Start schreibt der Dienst eine Zeile in sein Log und dieselbe nach
   `CSDK_RUN/events.log` (tmpfs, höchstens 64 KB), etwa:
-  `FSD set the wipers to Auto; back to Off: taken (request Auto→Off, hub Off,
+  `FSD set the wipers to Auto; back to Off: taken (request Auto→Off,
   wiper control IntAutoLow→Off after 1.2s)`.
 
 ## Sparsam mit Flash und CPU

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.home-assistant",
-  "version": "0.1.0-alpha.20",
+  "version": "0.1.0-alpha.21",
   "sdk": ">=1.0 <2",
   "title": "Home Assistant Bridge (experimental)",
   "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über HTTPS an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
@@ -16,7 +16,8 @@
     "dv.read",
     "panel",
     "vehicle.read",
-    "web.listen"
+    "web.listen",
+    "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation"
   ],
   "settings": [
     {
@@ -152,7 +153,7 @@
     ]
   },
   "panel": {
-    "entry": "panel/settings-0.1.0-alpha.20.html",
+    "entry": "panel/settings-0.1.0-alpha.21.html",
     "title": "Home Assistant · Einstellungen",
     "permissions": [
       "settings.read",

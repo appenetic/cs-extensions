@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.seat-massage",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "sdk": ">=1.0 <2",
   "title": "Seat Massage (experimental)",
   "summary": "A massage from the driver seat's lumbar support: Wave, Roll or Knead, three strengths, three speeds, a 15-minute timer, and the lumbar goes back where it was. Own tile in the launcher, also in Drive. The lumbar pump runs far more than usual. German or English.",
@@ -16,7 +16,11 @@
     "tile",
     "web.listen",
     "bind",
-    "dv.read"
+    "dv.read",
+    "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+    "dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value",
+    "dv.write:GUI_frontLeftSeatLumbarSupportRequest",
+    "dv.write:GUI_frontLeftSeatLumbarHeightRequest"
   ],
   "tile": {
     "id": "app",

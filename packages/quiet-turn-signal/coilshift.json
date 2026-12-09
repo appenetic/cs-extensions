@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.quiet-turn-signal",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "sdk": ">=1.0 <2",
   "title": "Quiet Turn Signal (experimental)",
   "summary": "As in FSD v15: the turn signal ticks three times, then keeps flashing quietly and ticks again with the next signal. Choose 1 to 10 ticks, or never quiet, on the package's page. Hazard lights keep their tick. In D, R and N; German or English.",
@@ -15,10 +15,13 @@
     "service",
     "dv.read",
     "panel",
-    "web.listen"
+    "web.listen",
+    "bind",
+    "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+    "dbus.call:com.tesla.AudiodService/com.tesla.AudiodService.chime_mute"
   ],
   "panel": {
-    "entry": "panel/settings-0.1.0-alpha.1.html",
+    "entry": "panel/settings-0.1.0-alpha.2.html",
     "title": "Quiet Turn Signal",
     "permissions": [
       "data"
@@ -37,7 +40,7 @@
     },
     "service": [
       {
-        "id": "quiet",
+        "id": "web",
         "run": "hooks/quiet.sh",
         "restart": "on-failure"
       }

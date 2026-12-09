@@ -98,7 +98,7 @@
     },
     {
       "id": "com.appenetic.claude",
-      "version": "0.1.0-alpha.27",
+      "version": "0.1.0-alpha.28",
       "sdk": ">=1.0 <2",
       "title": "Claude Code (experimental)",
       "published_unix": 1794614400,
@@ -106,7 +106,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.claude",
-        "version": "0.1.0-alpha.27",
+        "version": "0.1.0-alpha.28",
         "sdk": ">=1.0 <2",
         "title": "Claude Code (experimental)",
         "summary": "Your Mac's Claude Code sessions on the MCU: list, history, questions as a card over the map, answers by touch, dictation or voice button. Pairing by code or QR code, also without Tailscale. In German or English, as your car is set.",
@@ -124,7 +124,9 @@
           "events",
           "dv.read",
           "vehicle.read",
-          "ui.declarative"
+          "ui.declarative",
+          "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePause",
+          "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePlay"
         ],
         "settings": [
           {
@@ -213,16 +215,16 @@
           ]
         }
       },
-      "manifest_sha256": "f62bfac86022eaf28d17fd10af779b8e0d222a6ce8158e09a5e1c37d8173abaf",
+      "manifest_sha256": "afad2c7031eae3ee8158578411bc001d01ba5a358414430d574f338b433e66ad",
       "archive": {
-        "url": "pool/cbc440431a04720b6df33952f27a2a4ac6cc1b6e31b0d5593ce0de183515cfdd",
-        "sha256": "cbc440431a04720b6df33952f27a2a4ac6cc1b6e31b0d5593ce0de183515cfdd",
+        "url": "pool/08710252a34d9199fbaf81b58f925fbb151eb76e1dd2205e00c5dbb23ab65686",
+        "sha256": "08710252a34d9199fbaf81b58f925fbb151eb76e1dd2205e00c5dbb23ab65686",
         "bytes": 8652800
       }
     },
     {
       "id": "com.appenetic.home-assistant",
-      "version": "0.1.0-alpha.20",
+      "version": "0.1.0-alpha.21",
       "sdk": ">=1.0 <2",
       "title": "Home Assistant Bridge (experimental)",
       "published_unix": 1794614400,
@@ -230,7 +232,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.home-assistant",
-        "version": "0.1.0-alpha.20",
+        "version": "0.1.0-alpha.21",
         "sdk": ">=1.0 <2",
         "title": "Home Assistant Bridge (experimental)",
         "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über HTTPS an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
@@ -245,7 +247,8 @@
           "dv.read",
           "panel",
           "vehicle.read",
-          "web.listen"
+          "web.listen",
+          "dbus.call:com.tesla.SensitiveDataValues/com.tesla.SensitiveDataValues.get_LOC_geoLocation"
         ],
         "settings": [
           {
@@ -381,7 +384,7 @@
           ]
         },
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.20.html",
+          "entry": "panel/settings-0.1.0-alpha.21.html",
           "title": "Home Assistant · Einstellungen",
           "permissions": [
             "settings.read",
@@ -406,16 +409,16 @@
           ]
         }
       },
-      "manifest_sha256": "b2b5363721faca6857745517dca3e0782d8607383368def1435c7c285ca8b168",
+      "manifest_sha256": "0c33a1246b593807d6918a6462dae0d564de8e1510499d91759a48c71d8c9bc7",
       "archive": {
-        "url": "pool/acef770dd915b8130168ec5c1440211ce410e8e68bf573d63bbbef67a7adc735",
-        "sha256": "acef770dd915b8130168ec5c1440211ce410e8e68bf573d63bbbef67a7adc735",
+        "url": "pool/02bc87d92e89da2a32f684846c06d50341f19ae54dd5645ec0ed4012602cffff",
+        "sha256": "02bc87d92e89da2a32f684846c06d50341f19ae54dd5645ec0ed4012602cffff",
         "bytes": 8601600
       }
     },
     {
       "id": "com.appenetic.passenger-vent-off",
-      "version": "0.1.0-alpha.1",
+      "version": "0.1.0-alpha.2",
       "sdk": ">=1.0 <2",
       "title": "Passenger Vent Off (experimental)",
       "published_unix": 1794614400,
@@ -423,7 +426,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.passenger-vent-off",
-        "version": "0.1.0-alpha.1",
+        "version": "0.1.0-alpha.2",
         "sdk": ">=1.0 <2",
         "title": "Passenger Vent Off (experimental)",
         "summary": "Keeps the vents on the passenger side off. Tesla turns them back on when a passenger sits down or the climate restarts; the package turns them off again within a second while the climate runs. Dog Mode and Bioweapon Defense stay as Tesla sets them. German or English.",
@@ -435,7 +438,10 @@
         ],
         "capabilities": [
           "service",
-          "dv.read"
+          "dv.read",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value",
+          "dv.write:GUI_hvacActiveVentsRequest"
         ],
         "hooks": {
           "apply": {
@@ -457,16 +463,16 @@
           ]
         }
       },
-      "manifest_sha256": "96d36582cac8b9a70319773334e2c5de0fa6c6cedb03e7408cb83b41524aed5f",
+      "manifest_sha256": "2d1749858c8734b4869fe9942af1910a0f35a9bce9365fc993273ce6577f7dac",
       "archive": {
-        "url": "pool/85d9cee8176c0e74adf83d73126481bff039ee38c8e2b2df930a8f3b4663765c",
-        "sha256": "85d9cee8176c0e74adf83d73126481bff039ee38c8e2b2df930a8f3b4663765c",
+        "url": "pool/2f2b2bc2e3384988b4248b18f3a1aa1317c9c1007fa1dbca04c1566641cadbfa",
+        "sha256": "2f2b2bc2e3384988b4248b18f3a1aa1317c9c1007fa1dbca04c1566641cadbfa",
         "bytes": 6748160
       }
     },
     {
       "id": "com.appenetic.quiet-turn-signal",
-      "version": "0.1.0-alpha.1",
+      "version": "0.1.0-alpha.2",
       "sdk": ">=1.0 <2",
       "title": "Quiet Turn Signal (experimental)",
       "published_unix": 1794614400,
@@ -474,7 +480,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.quiet-turn-signal",
-        "version": "0.1.0-alpha.1",
+        "version": "0.1.0-alpha.2",
         "sdk": ">=1.0 <2",
         "title": "Quiet Turn Signal (experimental)",
         "summary": "As in FSD v15: the turn signal ticks three times, then keeps flashing quietly and ticks again with the next signal. Choose 1 to 10 ticks, or never quiet, on the package's page. Hazard lights keep their tick. In D, R and N; German or English.",
@@ -488,10 +494,13 @@
           "service",
           "dv.read",
           "panel",
-          "web.listen"
+          "web.listen",
+          "bind",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+          "dbus.call:com.tesla.AudiodService/com.tesla.AudiodService.chime_mute"
         ],
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.1.html",
+          "entry": "panel/settings-0.1.0-alpha.2.html",
           "title": "Quiet Turn Signal",
           "permissions": [
             "data"
@@ -510,17 +519,17 @@
           },
           "service": [
             {
-              "id": "quiet",
+              "id": "web",
               "run": "hooks/quiet.sh",
               "restart": "on-failure"
             }
           ]
         }
       },
-      "manifest_sha256": "ad7bd6681128366e7e65cdffbefb633489ba11fc2c0f9978b9563d55aa166bdd",
+      "manifest_sha256": "92620d238455044c265b6494ff58fd03b36a8c84ab60411d7dc4cabda8110b64",
       "archive": {
-        "url": "pool/211dc7a35e8a8d34798abb6e065383a5262d9e62e95fe1d4bcade92ec978b98c",
-        "sha256": "211dc7a35e8a8d34798abb6e065383a5262d9e62e95fe1d4bcade92ec978b98c",
+        "url": "pool/9f368b9bd9307f7bde8d7ee8355a2b949ea9508c0b946eef18ce268639d82b14",
+        "sha256": "9f368b9bd9307f7bde8d7ee8355a2b949ea9508c0b946eef18ce268639d82b14",
         "bytes": 9748480
       }
     },
@@ -586,7 +595,7 @@
     },
     {
       "id": "com.appenetic.seat-massage",
-      "version": "0.1.0-alpha.1",
+      "version": "0.1.0-alpha.2",
       "sdk": ">=1.0 <2",
       "title": "Seat Massage (experimental)",
       "published_unix": 1794614400,
@@ -594,7 +603,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.seat-massage",
-        "version": "0.1.0-alpha.1",
+        "version": "0.1.0-alpha.2",
         "sdk": ">=1.0 <2",
         "title": "Seat Massage (experimental)",
         "summary": "A massage from the driver seat's lumbar support: Wave, Roll or Knead, three strengths, three speeds, a 15-minute timer, and the lumbar goes back where it was. Own tile in the launcher, also in Drive. The lumbar pump runs far more than usual. German or English.",
@@ -609,7 +618,11 @@
           "tile",
           "web.listen",
           "bind",
-          "dv.read"
+          "dv.read",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value",
+          "dv.write:GUI_frontLeftSeatLumbarSupportRequest",
+          "dv.write:GUI_frontLeftSeatLumbarHeightRequest"
         ],
         "tile": {
           "id": "app",
@@ -643,10 +656,10 @@
           ]
         }
       },
-      "manifest_sha256": "88a9388f34c2028a1fb565781de6184b7e511176fdb7815517ef061b7b3976f9",
+      "manifest_sha256": "eb717fe9c966589caae01d9ee3350a981aacc938dec804c89d43d3ac0a244fdb",
       "archive": {
-        "url": "pool/d39ca37f08178a1ee81be47abb856b59d1df729a4aea50f5cfe2a9f4f62c6e13",
-        "sha256": "d39ca37f08178a1ee81be47abb856b59d1df729a4aea50f5cfe2a9f4f62c6e13",
+        "url": "pool/7c48b39afadce6d582abfbb703fd919d7c863ac5e308f1ec9d28b89e5d030902",
+        "sha256": "7c48b39afadce6d582abfbb703fd919d7c863ac5e308f1ec9d28b89e5d030902",
         "bytes": 7239680
       }
     },
@@ -870,7 +883,7 @@
     },
     {
       "id": "com.appenetic.wipers-off",
-      "version": "0.1.0-alpha.1",
+      "version": "0.1.0-alpha.2",
       "sdk": ">=1.0 <2",
       "title": "Wipers Stay Off (experimental)",
       "published_unix": 1794614400,
@@ -878,7 +891,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.wipers-off",
-        "version": "0.1.0-alpha.1",
+        "version": "0.1.0-alpha.2",
         "sdk": ">=1.0 <2",
         "title": "Wipers Stay Off (experimental)",
         "summary": "When FSD (Supervised) starts, Tesla turns the wipers from Off to Auto. This package turns them straight back to Off, once per FSD start; Auto or a speed you choose yourself stays. In rain the wipers then stay off during FSD until you turn them on. German or English.",
@@ -890,7 +903,10 @@
         ],
         "capabilities": [
           "service",
-          "dv.read"
+          "dv.read",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+          "dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value",
+          "dv.write:GUI_wiperRequest"
         ],
         "hooks": {
           "apply": {
@@ -912,11 +928,11 @@
           ]
         }
       },
-      "manifest_sha256": "6d5ae0ca514c362bc427cde2c7cec6567fad442473f12e233f8d111c26511d8e",
+      "manifest_sha256": "e7ee6fdbc6cfbef7458f85d017998cf041d6d36ec117c88aa335099c3e71f0cf",
       "archive": {
-        "url": "pool/e98eb508da0dbfdb8888ba348b461561de99c570017720e45fb35d1099e30624",
-        "sha256": "e98eb508da0dbfdb8888ba348b461561de99c570017720e45fb35d1099e30624",
-        "bytes": 6748160
+        "url": "pool/9689057dec3461e1410a7de3620d6a0023376941a26b5eea37bf3976152af01b",
+        "sha256": "9689057dec3461e1410a7de3620d6a0023376941a26b5eea37bf3976152af01b",
+        "bytes": 6737920
       }
     }
   ]

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.wipers-off",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "sdk": ">=1.0 <2",
   "title": "Wipers Stay Off (experimental)",
   "summary": "When FSD (Supervised) starts, Tesla turns the wipers from Off to Auto. This package turns them straight back to Off, once per FSD start; Auto or a speed you choose yourself stays. In rain the wipers then stay off during FSD until you turn them on. German or English.",
@@ -13,7 +13,10 @@
   ],
   "capabilities": [
     "service",
-    "dv.read"
+    "dv.read",
+    "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
+    "dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value",
+    "dv.write:GUI_wiperRequest"
   ],
   "hooks": {
     "apply": {

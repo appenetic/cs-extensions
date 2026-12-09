@@ -36,10 +36,12 @@ Model Y (Juniper) mit AMD-MCU:
 
 ## Wie es funktioniert
 
-- Enthält die Einstellung die Beifahrerseite, setzt der Dienst sie über Teslas
-  Diagnose-Schnittstelle (`com.tesla.Debug.set_data_value`, wie Teslas eigenes
-  Werkzeug `sdv`) auf die Fahrerseite allein, aber nur, solange sie die
-  Beifahrerseite noch enthält.
+- Enthält die Einstellung die Beifahrerseite, liest der Dienst sie direkt
+  davor noch einmal und setzt sie dann über Teslas Diagnose-Schnittstelle
+  (`com.tesla.Debug.set_data_value`, wie Teslas eigenes Werkzeug `sdv`) auf
+  die Fahrerseite allein. Seit CoilShift Release 65 nimmt CoilShift nur noch
+  Schreibaufrufe ohne Bedingung an; das Manifest meldet jeden D-Bus-Aufruf und
+  das Schreibrecht für `GUI_hvacActiveVentsRequest` an.
 - Schaltet das Auto die Beifahrerseite gleich wieder ein, wartet der Dienst
   vor dem nächsten Mal länger: 2, 4, 8, 16, 32 s, danach einmal pro Minute.
   Hält ein Schreiben, beginnt es wieder von vorn.
@@ -62,7 +64,7 @@ Model Y (Juniper) mit AMD-MCU:
 - Jedes Ausschalten und jeder neue Status der Klimasteuerung bekommt eine
   Zeile im Dienst-Log und in `CSDK_RUN/events.log` (tmpfs, höchstens 64 KB),
   etwa: `passenger vents on (request Left|Right, climate Both); set Left:
-  request Left, hub Left`.
+  request Left`.
 
 ## Sparsam mit Flash und CPU
 

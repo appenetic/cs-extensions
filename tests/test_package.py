@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import tarfile
@@ -81,6 +82,22 @@ class Package(unittest.TestCase):
         next_index, next_entry, next_archive = build()
         self.assertEqual(index, next_index)
         self.assertEqual(archive, next_archive)
+
+    def test_hook_dbus_calls_are_declared(self):
+        # Since release 65 CoilShift refuses every D-Bus call a package does not
+        # declare as dbus.call:<destination>/<interface>.<method>.
+        for manifest_path in sorted(ROOT.glob('packages/*/coilshift.json')):
+            package = manifest_path.parent
+            capabilities = json.loads(manifest_path.read_text())['capabilities']
+            for script in sorted(package.glob('hooks/*.sh')) + sorted(package.glob('lib/*.sh')):
+                text = re.sub(r'\\\n\s*', ' ', script.read_text())
+                for line in text.splitlines():
+                    if line.lstrip().startswith('#') or 'dbus-send' not in line:
+                        continue
+                    dest = re.search(r'--dest=(\S+)', line).group(1)
+                    method = re.search(r'--dest=\S+\s+/\S+\s+(\S+)', line).group(1)
+                    with self.subTest(script=str(script.relative_to(ROOT))):
+                        self.assertIn('dbus.call:' + dest + '/' + method, capabilities)
 
     def test_home_assistant_archive(self):
         subprocess.run(['python3', 'tools/build.py'], cwd=ROOT, check=True, capture_output=True)
@@ -210,7 +227,13 @@ class Package(unittest.TestCase):
         self.assertFalse([c for c in manifest['capabilities'] if c.startswith('dv.write')])
         self.assertNotIn('settings', manifest)
         self.assertEqual(manifest['panel']['permissions'], ['data'])
-        self.assertEqual([s['id'] for s in manifest['hooks']['service']], ['quiet'])
+        # CoilShift starts only a service with the id web in the browser's
+        # namespace, where the settings page has to be; since release 65 the
+        # hook may not enter it itself.
+        self.assertEqual([s['id'] for s in manifest['hooks']['service']], ['web'])
+        for capability in ['dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value',
+                           'dbus.call:com.tesla.AudiodService/com.tesla.AudiodService.chime_mute']:
+            self.assertIn(capability, manifest['capabilities'])
         page = manifest['panel']['entry']
         self.assertEqual(page, 'panel/settings-' + entry['version'] + '.html')
         with tarfile.open(fileobj=io.BytesIO(data)) as archive:
@@ -225,6 +248,7 @@ class Package(unittest.TestCase):
             self.assertIn("url.hostname !== '127.0.0.1'", html)
             # Removing the package unmutes the amplifier's turn signal channel.
             self.assertIn(b'chime_mute int32:1 int32:0', archive.extractfile('hooks/remove.sh').read())
+            self.assertNotIn(b'nsenter', archive.extractfile('hooks/quiet.sh').read())
             # A static x86-64 Linux binary; the Go source stays private.
             binary = archive.extractfile('bin/quiet-turn-signal-linux-amd64').read()
             self.assertEqual((binary[:6], binary[18:20]), (b'\x7fELF\x02\x01', b'\x3e\x00'))
@@ -264,10 +288,13 @@ class Package(unittest.TestCase):
         manifest = entry['manifest']
         data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
-        # Its own tile and page; no settings CoilShift would never show, no
-        # DataValue writes through the car API.
+        # Its own tile and page; no settings CoilShift would never show. Since
+        # CoilShift release 65 a write over D-Bus needs dv.write for exactly
+        # that value: the two lumbar requests and nothing else.
         self.assertNotIn('settings', manifest)
-        self.assertFalse([c for c in manifest['capabilities'] if c.startswith('dv.write')])
+        self.assertEqual([c for c in manifest['capabilities'] if c.startswith('dv.write')],
+                         ['dv.write:GUI_frontLeftSeatLumbarSupportRequest',
+                          'dv.write:GUI_frontLeftSeatLumbarHeightRequest'])
         self.assertEqual(manifest['tile'], {'id': 'app', 'title': 'Massage', 'icon': 'web/icon.png', 'url': 'web:app'})
         self.assertEqual(manifest['hooks']['service'], [{'id': 'web', 'run': 'hooks/web.sh', 'restart': 'on-failure'}])
         with tarfile.open(fileobj=io.BytesIO(data)) as archive:
@@ -302,12 +329,15 @@ class Package(unittest.TestCase):
         data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
         # A service and nothing else: no settings CoilShift would never show, no
-        # page, and no DataValue writes through the car API, whose ledger lives
-        # on flash; the service writes the wiper request over D-Bus itself.
+        # page. The service reads and writes over D-Bus itself; since CoilShift
+        # release 65 it declares each call, and the write only for the wiper
+        # request.
         self.assertNotIn('settings', manifest)
         self.assertNotIn('panel', manifest)
         self.assertNotIn('tile', manifest)
-        self.assertEqual(manifest['capabilities'], ['service', 'dv.read'])
+        self.assertEqual(manifest['capabilities'],
+                         ['service', 'dv.read', 'dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value',
+                          'dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value', 'dv.write:GUI_wiperRequest'])
         self.assertEqual(manifest['hooks']['service'],
                          [{'id': 'wipers', 'run': 'hooks/wipers.sh', 'restart': 'on-failure'}])
         # The listing has to say what the package costs: no wipers in rain.
@@ -335,12 +365,15 @@ class Package(unittest.TestCase):
         data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])
         # A service and nothing else: no settings CoilShift would never show, no
-        # page, and no DataValue writes through the car API, whose ledger lives
-        # on flash; the service writes the vents over D-Bus itself.
+        # page. The service reads and writes over D-Bus itself; since CoilShift
+        # release 65 it declares each call, and the write only for the vents.
         self.assertNotIn('settings', manifest)
         self.assertNotIn('panel', manifest)
         self.assertNotIn('tile', manifest)
-        self.assertEqual(manifest['capabilities'], ['service', 'dv.read'])
+        self.assertEqual(manifest['capabilities'],
+                         ['service', 'dv.read', 'dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value',
+                          'dbus.call:com.tesla.Debug/com.tesla.Debug.set_data_value',
+                          'dv.write:GUI_hvacActiveVentsRequest'])
         self.assertEqual(manifest['hooks']['service'],
                          [{'id': 'vents', 'run': 'hooks/vents.sh', 'restart': 'on-failure'}])
         # The listing names the modes the package leaves alone.
