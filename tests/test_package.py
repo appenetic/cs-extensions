@@ -227,10 +227,11 @@ class Package(unittest.TestCase):
         self.assertFalse([c for c in manifest['capabilities'] if c.startswith('dv.write')])
         self.assertNotIn('settings', manifest)
         self.assertEqual(manifest['panel']['permissions'], ['data'])
-        # CoilShift starts only a service with the id web in the browser's
-        # namespace, where the settings page has to be; since release 65 the
-        # hook may not enter it itself.
+        # CoilShift starts a service in the browser's namespace, where the
+        # settings page has to be, only when the manifest's web entry names it;
+        # since release 65 the hook may not enter it itself.
         self.assertEqual([s['id'] for s in manifest['hooks']['service']], ['web'])
+        self.assertEqual(manifest['web'], [{'name': 'app', 'service': 'web'}])
         for capability in ['dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value',
                            'dbus.call:com.tesla.AudiodService/com.tesla.AudiodService.chime_mute']:
             self.assertIn(capability, manifest['capabilities'])

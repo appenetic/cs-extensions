@@ -98,7 +98,7 @@
     },
     {
       "id": "com.appenetic.claude",
-      "version": "0.1.0-alpha.28",
+      "version": "0.1.0-alpha.29",
       "sdk": ">=1.0 <2",
       "title": "Claude Code (experimental)",
       "published_unix": 1794614400,
@@ -106,7 +106,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.claude",
-        "version": "0.1.0-alpha.28",
+        "version": "0.1.0-alpha.29",
         "sdk": ">=1.0 <2",
         "title": "Claude Code (experimental)",
         "summary": "Your Mac's Claude Code sessions on the MCU: list, history, questions as a card over the map, answers by touch, dictation or voice button. Pairing by code or QR code, also without Tailscale. In German or English, as your car is set.",
@@ -126,7 +126,9 @@
           "vehicle.read",
           "ui.declarative",
           "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePause",
-          "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePlay"
+          "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePlay",
+          "net.outbound:broker.emqx.io:8883",
+          "net.outbound:broker.hivemq.com:8883"
         ],
         "settings": [
           {
@@ -215,10 +217,10 @@
           ]
         }
       },
-      "manifest_sha256": "afad2c7031eae3ee8158578411bc001d01ba5a358414430d574f338b433e66ad",
+      "manifest_sha256": "233f90113486a61e3a7967638e6e975a4a3c7c0a38e7ca5c2bb70a08f80f8546",
       "archive": {
-        "url": "pool/08710252a34d9199fbaf81b58f925fbb151eb76e1dd2205e00c5dbb23ab65686",
-        "sha256": "08710252a34d9199fbaf81b58f925fbb151eb76e1dd2205e00c5dbb23ab65686",
+        "url": "pool/5dce1e38261d13b15f163075019df2f971c4e1d8b394189ad95dc1836a049a70",
+        "sha256": "5dce1e38261d13b15f163075019df2f971c4e1d8b394189ad95dc1836a049a70",
         "bytes": 8652800
       }
     },
@@ -472,7 +474,7 @@
     },
     {
       "id": "com.appenetic.quiet-turn-signal",
-      "version": "0.1.0-alpha.2",
+      "version": "0.1.0-alpha.3",
       "sdk": ">=1.0 <2",
       "title": "Quiet Turn Signal (experimental)",
       "published_unix": 1794614400,
@@ -480,7 +482,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.quiet-turn-signal",
-        "version": "0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
         "sdk": ">=1.0 <2",
         "title": "Quiet Turn Signal (experimental)",
         "summary": "As in FSD v15: the turn signal ticks three times, then keeps flashing quietly and ticks again with the next signal. Choose 1 to 10 ticks, or never quiet, on the package's page. Hazard lights keep their tick. In D, R and N; German or English.",
@@ -499,8 +501,14 @@
           "dbus.call:com.tesla.Debug/com.tesla.Debug.get_data_value",
           "dbus.call:com.tesla.AudiodService/com.tesla.AudiodService.chime_mute"
         ],
+        "web": [
+          {
+            "name": "app",
+            "service": "web"
+          }
+        ],
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.2.html",
+          "entry": "panel/settings-0.1.0-alpha.3.html",
           "title": "Quiet Turn Signal",
           "permissions": [
             "data"
@@ -526,10 +534,10 @@
           ]
         }
       },
-      "manifest_sha256": "92620d238455044c265b6494ff58fd03b36a8c84ab60411d7dc4cabda8110b64",
+      "manifest_sha256": "7805596aafe09b08e8d4c39f5daff537d6fa00e2352710056e0f51d0294d6511",
       "archive": {
-        "url": "pool/9f368b9bd9307f7bde8d7ee8355a2b949ea9508c0b946eef18ce268639d82b14",
-        "sha256": "9f368b9bd9307f7bde8d7ee8355a2b949ea9508c0b946eef18ce268639d82b14",
+        "url": "pool/91ca22024b040c768689ae449496d9a8a429228929dc882c99cd7cef0a8c26de",
+        "sha256": "91ca22024b040c768689ae449496d9a8a429228929dc882c99cd7cef0a8c26de",
         "bytes": 9748480
       }
     },

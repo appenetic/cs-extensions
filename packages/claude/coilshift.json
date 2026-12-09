@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.claude",
-  "version": "0.1.0-alpha.28",
+  "version": "0.1.0-alpha.29",
   "sdk": ">=1.0 <2",
   "title": "Claude Code (experimental)",
   "summary": "Your Mac's Claude Code sessions on the MCU: list, history, questions as a card over the map, answers by touch, dictation or voice button. Pairing by code or QR code, also without Tailscale. In German or English, as your car is set.",
@@ -21,7 +21,9 @@
     "vehicle.read",
     "ui.declarative",
     "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePause",
-    "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePlay"
+    "dbus.call:com.tesla.ChromiumAdapterDbus/com.tesla.ChromiumAdapterDbus.togglePlay",
+    "net.outbound:broker.emqx.io:8883",
+    "net.outbound:broker.hivemq.com:8883"
   ],
   "settings": [
     {
