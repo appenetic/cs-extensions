@@ -44,10 +44,40 @@ die Füllung der beiden Kammern. Diese Werte kommen 1 bis 2 s verzögert an.
   (`GUI_seatAdjustmentSource`), ein Profil den Sitz fährt
   (`VAPI_memorySeatMoving`) oder der Fahrer aussteigt (`VAPI_driverPresent`).
 
-Ohne laufende Massage liest der Dienst nichts und hat keinen eigenen Timer.
-Die Seite fragt nur, solange sie sichtbar ist, einmal pro Sekunde den Stand
-ab. Auf den Flash schreibt der Dienst nur die gewählte Einstellung, und das
-nur, wenn sie sich ändert.
+Ohne laufende Massage liest der Dienst nichts und hat keinen eigenen Timer,
+solange der D-Bus antwortet. Die Seite fragt nur, solange sie sichtbar ist,
+einmal pro Sekunde den Stand ab; dabei prüft der Dienst höchstens einmal pro
+Minute, ob der D-Bus antwortet. Auf den Flash schreibt der Dienst nur die
+gewählte Einstellung, und das nur, wenn sie sich ändert.
+
+## Wenn CoilShift neu startet
+
+Den D-Bus erreicht der Dienst über eine Datei, die CoilShift beim Start des
+Dienstes in seine Sicht bindet. Startet der CoilShift-Daemon neu, legt er einen
+neuen Socket an, und die alte Bindung zeigt ins Leere: Jede Verbindung wird
+abgelehnt, und keine Massage startet mehr. Am 16. Dezember 2026 geschah das
+einem anderen Paket, sechs Minuten nach dem Start des Autos.
+
+Seit alpha.3 hilft sich der Dienst selbst:
+- Lehnt der Bus zweimal im Abstand von 3 s ab, während CoilShifts eigene
+  Schnittstelle antwortet, beendet sich der Dienst mit Code 4. Der Supervisor
+  startet ihn nach 2 s neu, und der neue Start bindet den aktuellen Socket.
+  Die Seite zeigt so lange „Keine Verbindung zum Dienst“.
+- Bemerkt wird das beim Start des Dienstes, beim Start einer Massage und,
+  solange die Seite offen ist, nach höchstens einer Minute.
+- Bringt der Neustart den Bus nicht zurück, versucht er es gleich noch einmal,
+  dann nach 1 und 5 Minuten und danach alle 30 Minuten (`CSDK_RUN/restarts`,
+  tmpfs). Antwortet auch CoilShift nicht, wartet er, denn ein Neustart könnte
+  dann noch den alten Socket binden.
+- Ist der Bus länger als 15 s weg, meldet das Paket „failed“, bis er zurück
+  ist. Den Status schickt der Dienst nur, wenn er sich ändert, auch über
+  einen Neustart hinweg (`CSDK_RUN/status`).
+- Bricht eine Massage am Bus ab, gibt der Dienst beide Anfragen über eine neue
+  Verbindung noch einmal frei, denn eine stehende Anfrage hält die Pumpe am
+  Laufen. Geht das nicht, holt er es nach, sobald der Bus wieder antwortet,
+  spätestens nach dem Neustart. Die Lordose stellt er dann nicht zurück, wie
+  bei jedem Abbruch am Bus.
+- Im Simulator getestet, im Auto noch nicht.
 
 ## Voraussetzungen und Grenzen
 

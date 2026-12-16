@@ -58,12 +58,38 @@ Firmware 2026.32.7: eine Fahrt mit vier FSD-Starts, die DataValues alle 0,25 s
 Nach einem FSD-Start stehen die Wischer so etwa 2 bis 3 s auf Auto. Bei
 trockener Scheibe wischen sie in der Zeit nicht.
 
+## Wenn CoilShift neu startet
+
+Den D-Bus erreicht der Dienst über eine Datei, die CoilShift beim Start des
+Dienstes in seine Sicht bindet. Startet der CoilShift-Daemon neu, legt er einen
+neuen Socket an, und die alte Bindung zeigt ins Leere: Jede Verbindung wird
+abgelehnt. So geschehen am 16. Dezember 2026, sechs Minuten nach dem Start des
+Autos; einen anderen Dienst ließ CoilShift danach so hängen.
+
+Seit alpha.3 hilft sich der Dienst selbst:
+- Er öffnet den Bus kurz, wenn er startet und wenn die Watches des Daemons neu
+  aufgehen, wie nach jedem Neustart des Daemons. Ein toter Socket fällt so
+  innerhalb weniger Sekunden auf, nicht erst beim nächsten FSD-Start.
+- Lehnt der Bus zweimal im Abstand von 3 s ab, während CoilShifts eigene
+  Schnittstelle antwortet, beendet sich der Dienst mit Code 4. Der Supervisor
+  startet ihn nach 2 s neu, und der neue Start bindet den aktuellen Socket.
+- Trifft es doch einen FSD-Start, startet der Dienst sofort neu und übergibt
+  ihn in `CSDK_RUN/handoff`. Der neue Start stellt die Wischer dann auf Off,
+  wenn FSD sie innerhalb von 30 s noch auf Auto hält.
+- Bringt der Neustart den Bus nicht zurück, versucht er es gleich noch einmal,
+  dann nach 1 und 5 Minuten und danach alle 30 Minuten. Die Neustarts zählt er
+  in `CSDK_RUN/restarts` (tmpfs). Antwortet auch CoilShift nicht, wartet er.
+- Seinen Status meldet er erst nach dem ersten Blick auf den Bus, und einen
+  unveränderten auch nach einem Neustart nicht noch einmal
+  (`CSDK_RUN/status`).
+
 ## Status und Protokoll
 
 - „ok“: Das Paket wartet auf den nächsten FSD-Start.
 - „failed“: Beim letzten FSD-Start hat das Auto das Off nicht übernommen, oder
   Teslas Schnittstelle war nicht erreichbar. Die Wischer blieben auf Auto, wie
-  ohne Paket. Klappt es beim nächsten FSD-Start, steht wieder „ok“ da.
+  ohne Paket. Klappt es beim nächsten FSD-Start, steht wieder „ok“ da. Ist der
+  Bus länger als 15 s nicht zu öffnen, steht „failed“ schon vorher da.
 - „unsupported“: Das Auto meldet `DAS_overrideWiperSetting` nicht, oder die
   MCU ist keine x86_64.
 - Pro FSD-Start schreibt der Dienst eine Zeile in sein Log und dieselbe nach
@@ -74,7 +100,8 @@ trockener Scheibe wischen sie in der Zeit nicht.
 ## Sparsam mit Flash und CPU
 
 - **Flash:** Nichts in `CSDK_STATE`. Den Status meldet der Dienst nur, wenn er
-  sich ändert. Das Dienst-Log bekommt eine Zeile pro FSD-Start.
+  sich ändert, auch über eigene Neustarts hinweg. Das Dienst-Log bekommt eine
+  Zeile pro FSD-Start und eine pro Start des Dienstes.
 - **CPU:** Ohne FSD-Start nur die zwei Watches des Daemons und alle 2 s ein
   Blick auf die Token-Datei, an der der Dienst ein Update erkennt; keine
   D-Bus-Verbindung. Pro FSD-Start gut 20 D-Bus-Aufrufe in 4 s.
@@ -82,11 +109,9 @@ trockener Scheibe wischen sie in der Zeit nicht.
 ## Grenzen
 
 - Gebaut nur für Model Y (Juniper) mit AMD-MCU und Firmware 2026.32.7.
-- **Noch nicht im Auto gesehen:** dass Teslas Diagnose-Schnittstelle das Off
-  bis zum Bildschirm und zur Wischersteuerung bringt. Das Verhalten von QtCar
-  ist aus einer Fahrt und aus dem Code gelesen; das Schreiben selbst zeigt
-  erst die erste FSD-Fahrt mit dem Paket. Kommt das Off nicht an, meldet das
-  Paket „failed“, und die Wischer bleiben auf Auto.
+- Im Auto gesehen am 6. Dezember 2026: Bei fünf FSD-Starts kam das Off an; die
+  Wischersteuerung meldete es nach höchstens 1,0 s. Kommt das Off einmal nicht an,
+  meldet das Paket „failed“, und die Wischer bleiben auf Auto.
 - Stellst du die Wischer in denselben 5 s, in denen FSD startet, selbst von Off
   auf Auto, hält das Paket das für das Auto von FSD und stellt einmal zurück.
 - Verpasst ein Watch einen Wechsel, etwa weil der Daemon neu startet, lässt

@@ -40,6 +40,32 @@ Ein Dienst, der stoppt, gibt den Kanal frei. Damit nach einem Absturz nichts
 stumm bleibt, gibt er ihn auch bei jedem Start frei, und der `remove`-Hook tut
 es noch einmal.
 
+## Wenn CoilShift neu startet
+
+Den D-Bus erreicht der Dienst über eine Datei, die CoilShift beim Start des
+Dienstes in seine Sicht bindet. Startet der CoilShift-Daemon neu, legt er einen
+neuen Socket an, und die alte Bindung zeigt ins Leere: Jede Verbindung wird
+abgelehnt. Am 16. Dezember 2026 blieb Passenger Vent Off daran hängen. Dieser
+Dienst hätte beim nächsten Fahren nicht mehr stummschalten können, und ein
+gerade stummer Kanal wäre stumm geblieben.
+
+Seit alpha.4 hilft sich der Dienst selbst:
+- Geparkt versucht er den Bus, wenn der Watch auf den Gang nach einem
+  Daemon-Neustart wiederkommt; beim Fahren versucht ihn jede Sitzung.
+- Lehnt der Bus zweimal im Abstand von 3 s ab, während CoilShifts eigene
+  Schnittstelle antwortet, gibt der Dienst den Kanal über CoilShift frei
+  (`POST /v1/dbus/call`, dieselbe `dbus.call`-Freigabe) und beendet sich mit
+  Code 4. Der Supervisor startet ihn neu, der neue Start bindet den aktuellen
+  Socket und gibt den Kanal noch einmal frei.
+- Bringt das den Bus nicht zurück, versucht er es gleich noch einmal, dann nach
+  1 und 5 Minuten und danach alle 30 Minuten (`CSDK_RUN/restarts`, tmpfs).
+- Antwortet auch CoilShift nicht, wartet er, bis der Watch wiederkommt,
+  höchstens 30 s.
+- Seinen Status meldet er erst, wenn der Bus versucht ist, und einen
+  unveränderten auch nach einem Neustart nicht noch einmal
+  (`CSDK_RUN/status`). „Nicht erreichbar“ meldet er nach 15 s; eine Sitzung,
+  der der Bus einmal wegbricht, versucht er ohne Meldung noch einmal.
+
 ## Einstellungsseite
 
 Pakete aus einem Repository bekommen in CoilShift keine Einstellungen. Das
@@ -61,9 +87,11 @@ ist dann nicht erreichbar.
 
 - **Flash:** Die Wahl steht in `CSDK_STATE/settings.json`. Die Datei wird nur
   geschrieben, wenn du etwas anderes wählst, über eine Temp-Datei mit Rename.
-- **Status:** Den Paketstatus meldet der Dienst nur, wenn er sich ändert.
+- **Status:** Den Paketstatus meldet der Dienst nur, wenn er sich ändert,
+  auch über eigene Neustarts hinweg.
 - **In P:** keine D-Bus-Verbindung und kein Timer, nur der Watch auf den Gang
-  und die ruhende Seite.
+  und die ruhende Seite. Nur wenn der Watch wiederkommt, prüft der Dienst den
+  Bus einmal, und nur bei einem toten Bus läuft ein Timer.
 - **„Nie“:** Der Dienst liest auch beim Fahren nichts.
 - **Beim Fahren** gemessen (simulierte Fahrt, 10 Abfragen pro Sekunde):
   0,32 % eines Kerns, 0 Byte auf den Flash.

@@ -518,7 +518,7 @@
     },
     {
       "id": "com.appenetic.quiet-turn-signal",
-      "version": "0.1.0-alpha.3",
+      "version": "0.1.0-alpha.4",
       "sdk": ">=1.0 <2",
       "title": "Quiet Turn Signal (experimental)",
       "published_unix": 1794614400,
@@ -526,7 +526,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.quiet-turn-signal",
-        "version": "0.1.0-alpha.3",
+        "version": "0.1.0-alpha.4",
         "sdk": ">=1.0 <2",
         "title": "Quiet Turn Signal (experimental)",
         "summary": "As in FSD v15: the turn signal ticks three times, then keeps flashing quietly and ticks again with the next signal. Choose 1 to 10 ticks, or never quiet, on the package's page. Hazard lights keep their tick. In D, R and N; German or English.",
@@ -552,7 +552,7 @@
           }
         ],
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.3.html",
+          "entry": "panel/settings-0.1.0-alpha.4.html",
           "title": "Quiet Turn Signal",
           "permissions": [
             "data"
@@ -578,11 +578,11 @@
           ]
         }
       },
-      "manifest_sha256": "7805596aafe09b08e8d4c39f5daff537d6fa00e2352710056e0f51d0294d6511",
+      "manifest_sha256": "30468d9e77aa1b9f1bcfbe52fbe3aed087832a8e281b769b98fdbc9670ab4629",
       "archive": {
-        "url": "pool/91ca22024b040c768689ae449496d9a8a429228929dc882c99cd7cef0a8c26de",
-        "sha256": "91ca22024b040c768689ae449496d9a8a429228929dc882c99cd7cef0a8c26de",
-        "bytes": 9748480
+        "url": "pool/0050aa5955881e980a4492c81d273150085f4acaa19b2e8c20701da98a940f8f",
+        "sha256": "0050aa5955881e980a4492c81d273150085f4acaa19b2e8c20701da98a940f8f",
+        "bytes": 9768960
       }
     },
     {
@@ -647,7 +647,7 @@
     },
     {
       "id": "com.appenetic.seat-massage",
-      "version": "0.1.0-alpha.2",
+      "version": "0.1.0-alpha.3",
       "sdk": ">=1.0 <2",
       "title": "Seat Massage (experimental)",
       "published_unix": 1794614400,
@@ -655,7 +655,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.seat-massage",
-        "version": "0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
         "sdk": ">=1.0 <2",
         "title": "Seat Massage (experimental)",
         "summary": "A massage from the driver seat's lumbar support: Wave, Roll or Knead, three strengths, three speeds, a 15-minute timer, and the lumbar goes back where it was. Own tile in the launcher, also in Drive. The lumbar pump runs far more than usual. German or English.",
@@ -708,11 +708,11 @@
           ]
         }
       },
-      "manifest_sha256": "eb717fe9c966589caae01d9ee3350a981aacc938dec804c89d43d3ac0a244fdb",
+      "manifest_sha256": "913cfa0c29e208cfa747ec3cfcdf4a8196391da541753c74c0115871a68941dd",
       "archive": {
-        "url": "pool/7c48b39afadce6d582abfbb703fd919d7c863ac5e308f1ec9d28b89e5d030902",
-        "sha256": "7c48b39afadce6d582abfbb703fd919d7c863ac5e308f1ec9d28b89e5d030902",
-        "bytes": 7239680
+        "url": "pool/124db4f11e0c28d53fa355c6560504b01d0b4e50ff77d5b3591673e5f4f94bc1",
+        "sha256": "124db4f11e0c28d53fa355c6560504b01d0b4e50ff77d5b3591673e5f4f94bc1",
+        "bytes": 7260160
       }
     },
     {
@@ -935,7 +935,7 @@
     },
     {
       "id": "com.appenetic.wipers-off",
-      "version": "0.1.0-alpha.2",
+      "version": "0.1.0-alpha.3",
       "sdk": ">=1.0 <2",
       "title": "Wipers Stay Off (experimental)",
       "published_unix": 1794614400,
@@ -943,7 +943,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.wipers-off",
-        "version": "0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
         "sdk": ">=1.0 <2",
         "title": "Wipers Stay Off (experimental)",
         "summary": "When FSD (Supervised) starts, Tesla turns the wipers from Off to Auto. This package turns them straight back to Off, once per FSD start; Auto or a speed you choose yourself stays. In rain the wipers then stay off during FSD until you turn them on. German or English.",
@@ -980,11 +980,11 @@
           ]
         }
       },
-      "manifest_sha256": "e7ee6fdbc6cfbef7458f85d017998cf041d6d36ec117c88aa335099c3e71f0cf",
+      "manifest_sha256": "8fd657f26f4f6959ef2a048bb93f36adec0c9edd7f0d51b50bf71be6d68b63f0",
       "archive": {
-        "url": "pool/9689057dec3461e1410a7de3620d6a0023376941a26b5eea37bf3976152af01b",
-        "sha256": "9689057dec3461e1410a7de3620d6a0023376941a26b5eea37bf3976152af01b",
-        "bytes": 6737920
+        "url": "pool/3de0460acaa4c296df0faabff6e0b0e06aab7c88b704129cbb157b3843a3894c",
+        "sha256": "3de0460acaa4c296df0faabff6e0b0e06aab7c88b704129cbb157b3843a3894c",
+        "bytes": 6758400
       }
     }
   ]
