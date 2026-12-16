@@ -98,7 +98,7 @@
     },
     {
       "id": "com.appenetic.claude",
-      "version": "0.1.0-alpha.30",
+      "version": "0.1.0-alpha.31",
       "sdk": ">=1.0 <2",
       "title": "Claude Code (experimental)",
       "published_unix": 1794614400,
@@ -106,7 +106,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.claude",
-        "version": "0.1.0-alpha.30",
+        "version": "0.1.0-alpha.31",
         "sdk": ">=1.0 <2",
         "title": "Claude Code (experimental)",
         "summary": "Your Mac's Claude Code sessions on the MCU: list, history, questions as a card over the map, answers by touch, dictation or voice button. Pairing by code or QR code, also without Tailscale. In German or English, as your car is set.",
@@ -217,16 +217,16 @@
           ]
         }
       },
-      "manifest_sha256": "888d126658678c46a6ddde6655d5310abe156a3620fced07dd960027d629e6d4",
+      "manifest_sha256": "c4fa35a8f9bae63cc39d4f28c1f0ce9145fe0a4f666c4185db22faef47c4059d",
       "archive": {
-        "url": "pool/8681eda5b8e0095bfa51acfa1af481af124d61afe2c73b8badbf1277459d52d9",
-        "sha256": "8681eda5b8e0095bfa51acfa1af481af124d61afe2c73b8badbf1277459d52d9",
-        "bytes": 8652800
+        "url": "pool/0d6e13f6edb4f651588514c157c360e279882d93ca3348165bbab035464eaa81",
+        "sha256": "0d6e13f6edb4f651588514c157c360e279882d93ca3348165bbab035464eaa81",
+        "bytes": 8673280
       }
     },
     {
       "id": "com.appenetic.home-assistant",
-      "version": "0.1.0-alpha.24",
+      "version": "0.1.0-alpha.25",
       "sdk": ">=1.0 <2",
       "title": "Home Assistant Bridge (experimental)",
       "published_unix": 1794614400,
@@ -234,7 +234,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.home-assistant",
-        "version": "0.1.0-alpha.24",
+        "version": "0.1.0-alpha.25",
         "sdk": ">=1.0 <2",
         "title": "Home Assistant Bridge (experimental)",
         "summary": "Überträgt GPS, Geschwindigkeit, Fahrstufe, Akkuladestand, Fahrertür und Ladeleistung über den Nabu-Casa-Webhook an Home Assistant, dazu die zu Hause geladene Energie fürs Energie-Dashboard. Mit eigener Einstellungsseite.",
@@ -387,7 +387,7 @@
           ]
         },
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.24.html",
+          "entry": "panel/settings-0.1.0-alpha.25.html",
           "title": "Home Assistant · Einstellungen",
           "permissions": [
             "settings.read",
@@ -412,11 +412,11 @@
           ]
         }
       },
-      "manifest_sha256": "5651ba1c353e3af1537d8b55426dd43fd391fc24c71b904e0ed083275453d3e0",
+      "manifest_sha256": "52edd04af0bf08b71d6ddefdb47041a37d96d4fa3ca9c221cb1c09730187de7b",
       "archive": {
-        "url": "pool/c05c15568e4e731a7f945bb7d127ae52df7af9f4286ad2b95e213c74a0403fa5",
-        "sha256": "c05c15568e4e731a7f945bb7d127ae52df7af9f4286ad2b95e213c74a0403fa5",
-        "bytes": 8642560
+        "url": "pool/b2e098aebdf4b9e0cbf3be14499f9539e841845f4c800e14395fb80be4d3cf23",
+        "sha256": "b2e098aebdf4b9e0cbf3be14499f9539e841845f4c800e14395fb80be4d3cf23",
+        "bytes": 8663040
       }
     },
     {

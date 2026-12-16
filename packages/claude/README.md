@@ -214,7 +214,37 @@ Der Bereich **Technik** in der App zeigt:
 - den Status des Sprach-DataValues
 - die letzte erkannte Sprachantwort
 
-Der Paketstatus in CoilShift folgt der Verbindung.
+Der Paketstatus in CoilShift folgt der Verbindung. Direkt nach einem Start
+meldet der Dienst „verbinde“ erst nach 30 s: Kommt die Verbindung vorher wie
+gehabt zurück, bleibt der alte Status stehen, ohne neuen Aufruf.
+
+## Wenn CoilShift neu startet
+
+Den D-Bus braucht der Dienst `link` nur fürs Anhalten der Musik beim
+Vorlesen. Er erreicht ihn über eine Datei, die CoilShift beim Start des
+Dienstes in seine Sicht bindet. Startet der CoilShift-Daemon neu, legt er
+einen neuen Socket an, und die alte Bindung zeigt ins Leere: Jede Verbindung
+wird abgelehnt. Am 16. Dezember 2026 geschah das zweimal an einem Tag.
+
+Seit alpha.31:
+- `link` öffnet den Bus kurz beim Start und jedes Mal, wenn ein Stream des
+  Daemons neu aufgeht, wie nach jedem Neustart des Daemons, höchstens alle
+  10 s. Ein toter Socket fällt so auf, lange bevor ein Vorlesen den Bus
+  braucht.
+- Lehnt der Bus zweimal im Abstand von 3 s ab, während CoilShifts eigene
+  Schnittstelle antwortet, beendet sich `link` wie bei einem SIGTERM mit Code 4.
+  Der Supervisor startet ihn neu, und der neue Start bindet den aktuellen
+  Socket. `web` braucht den Bus nicht und läuft weiter.
+- Hält der Dienst gerade Musik für ein Vorlesen an, wartet der Neustart, bis
+  er sie nach dem Vorlesen wieder freigegeben hat. Danach hält der Dienst bis
+  zum Neustart keine Musik mehr an. Weiterspielen und Anhalten gehen bei totem Socket über CoilShift
+  (`POST /v1/dbus/call`, dieselben `dbus.call`-Freigaben).
+- Bringt der Neustart den Bus nicht zurück, versucht er es gleich noch einmal,
+  dann nach 1 und 5 Minuten und danach alle 30 Minuten
+  (`CSDK_RUN/restarts-link`, tmpfs). Antwortet auch CoilShift nicht, wartet er.
+- Einen unveränderten Status sendet der Dienst auch nach einem Neustart nicht
+  noch einmal (`CSDK_RUN/status-link`, an den Token gebunden). Die
+  Diagnose `bus` erscheint nur, wenn der Bus einmal nicht aufging.
 
 ## Sicherheit
 

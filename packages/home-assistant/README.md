@@ -460,3 +460,32 @@ Webhooks haben dagegen einen festen Host für alle: `hooks.nabu.casa`.
   Zyklus ändert den Status nicht mehr: „degraded“ erst nach drei Fehlschlägen in Folge,
   denn jede Statusmeldung schreibt CoilShifts Zustandsdatei auf den Flash neu. Über den
   Cloudhook versucht es die Bridge spätestens jede Minute wieder (vorher bis zu 5 Minuten).
+
+## Wenn CoilShift neu startet (ab alpha.25)
+
+Den Standort liest die Bridge über `dbus-send` vom D-Bus. Den erreicht sie über
+eine Datei, die CoilShift beim Start des Dienstes in seine Sicht bindet. Startet
+der CoilShift-Daemon neu, legt er einen neuen Socket an, und die alte Bindung
+zeigt ins Leere: Jede Standortabfrage scheitert dann. Am 16. Dezember 2026 blieb
+ein anderes Paket genau daran hängen, weil CoilShift dessen Dienst danach nicht
+neu startete.
+
+Seit alpha.25 hilft sich die Bridge selbst:
+- Sie wählt den Bus-Socket direkt an: beim Start, noch bevor sie ihre
+  Einstellungen liest, und wenn eine Standortabfrage scheitert (höchstens alle
+  10 s, solange der Bus sonst antwortet).
+- Lehnt der Socket zweimal im Abstand von 3 s ab, während CoilShifts eigene
+  Schnittstelle antwortet, beendet sie sich wie bei SIGTERM, behält also die
+  seit dem letzten Speichern gezählte Ladeenergie, und endet dann mit Code 4.
+  Der Supervisor startet sie neu, und der neue Start bindet den aktuellen
+  Socket.
+- Bringt das den Bus nicht zurück, versucht sie es gleich noch einmal, dann nach
+  1 und 5 Minuten und danach alle 30 Minuten (`CSDK_RUN/restarts`, tmpfs).
+  Antwortet auch CoilShift nicht, wartet sie, denn ein Neustart könnte dann
+  noch den alten Socket binden.
+- Ist der Bus beim Start tot, arbeitet sie bis zur Entscheidung nicht: kein
+  Zyklus, kein Status, nichts an Home Assistant.
+- In den ersten 15 s nach einem Ausfall des Busses meldet sie keinen Status;
+  danach wie bisher „GPS unavailable …“. Den letzten Status hält sie in
+  `CSDK_RUN/status` (mit einem Hash des Tokens) und meldet einen unveränderten
+  auch nach einem Neustart nicht noch einmal.
