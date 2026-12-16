@@ -7,8 +7,8 @@ wieder normal.
 - Auf der Einstellungsseite des Pakets in CoilShift wählst du:
   - wie oft er normal tickt: 1 bis 10 Blinkzyklen, Standard 3, oder „Nie“
     (dann tickt er immer normal);
-  - wie leise danach: „Etwas leiser“ (−20 dB), „Leise“ (−30 dB, Standard),
-    „Sehr leise“ (−40 dB) oder „Stumm“. Bis alpha.4 war er danach immer stumm.
+  - wie leise danach: „Etwas leiser“ (−15 dB), „Leise“ (−20 dB, Standard),
+    „Sehr leise“ (−30 dB) oder „Stumm“. Bis alpha.4 war er danach immer stumm.
 - Der Warnblinker tickt immer normal.
 - Wechselst du direkt auf die andere Seite, zählt das als neues Blinken.
 - Das Paket wirkt in D, R und N. In P tickt der Blinker wie ab Werk.
@@ -26,7 +26,8 @@ Teslas `audiod` kann einen Hinweiston-Kanal des Verstärkers stumm schalten
 (`chime_mute` auf `com.tesla.AudiodService`, D-Bus) und seinen Pegel in dB
 verschieben (`chime_offset`). Kanal 1 ist der Blinker. Laut Teslas
 D-Bus-Richtlinie darf root beides rufen, so wie QtCarAudiod. Im Auto (Model Y,
-2026.32.7) war −20 dB deutlich leiser, −6 und −12 dB fielen kaum auf. Der
+2026.32.7) war −20 dB deutlich leiser und −30 dB sehr leise; −6 und −12 dB
+fielen kaum auf. Der
 Dienst geht so vor:
 
 - In D, R und N liest er `VAPI_turnSignalActive` zehnmal pro Sekunde über den
@@ -112,8 +113,10 @@ ist dann nicht erreichbar.
 - Das Leiserwerden ist ein Sprung zwischen zwei Ticks, kein langsames
   Ausblenden.
 - Den Grundpegel des Kanals kann man nicht auslesen. Der Dienst stellt auf
-  0 dB zurück. Dass das der Pegel ab Werk ist, wurde im Auto nach einem
-  Neustart des Bildschirms innerhalb eines Blinkens verglichen (siehe unten).
+  0 dB zurück. Dass das der Pegel ab Werk ist, wurde am 16. Dezember 2026 im
+  Auto geprüft: nach einem Neustart des Bildschirms, innerhalb eines Blinkens,
+  von ab Werk auf 0 dB (kein Unterschied) und dann auf −30 dB (deutlich
+  leiser).
 - Den Gang meldet CoilShift etwa 1,6 s verzögert. Blinkst du direkt nach dem
   Einlegen von D, kann das erste Blinken noch voll ticken.
 - Startet `audiod` neu, während der Kanal stumm ist, kann der Tick bis zum
