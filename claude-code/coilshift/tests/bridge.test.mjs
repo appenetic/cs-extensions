@@ -651,6 +651,54 @@ test('a held question ends when the hook goes away', async () => {
   assert.equal(b.snapshot().sessions[0].pending, undefined)
 })
 
+test('a question the bridge does not hold leaves the car once it is old, in a new revision', async () => {
+  const b = bridge()
+  const res = { on() {} }
+  const hook = (id, event, extra = {}) => b.hook({ session_id: id, hook_event_name: event, cwd: '/p', ...extra }, res)
+  // Claude's question at the end of a turn, and a question left open in the
+  // terminal, as sessions left in a terminal tab keep them for days.
+  await hook('s1', 'UserPromptSubmit', { prompt: 'Prüf das' })
+  await hook('s1', 'Stop', { last_assistant_message: 'Fertig. Soll ich das veröffentlichen?' })
+  await hook('s2', 'UserPromptSubmit', { prompt: 'Frag mich' })
+  await hook('s2', 'PreToolUse', { tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Welche Farbe?', options: [{ label: 'Rot' }] }] } })
+  const pending = (snap = b.snapshot()) => Object.fromEntries(snap.sessions.map((s) => [s.id, s.pending ? s.pending.kind : '']))
+  assert.deepEqual(pending(), { s1: 'input', s2: 'question' })
+  b.advance(119 * 60 * 1000)
+  assert.deepEqual(pending(), { s1: 'input', s2: 'question' }, 'asked shortly before the drive: still current')
+  const old = b.snapshot()
+  const rev = old.rev
+  const asked = old.sessions.find((s) => s.id === 's1').pending.id
+  b.advance(2 * 60 * 1000)
+  const snap = b.snapshot()
+  assert.deepEqual(pending(snap), { s1: '', s2: '' }, 'older than two hours: no longer current')
+  assert.ok(snap.rev > rev, 'a new revision, or the car keeps the copy that has them')
+  assert.equal(snap.sessions.find((s) => s.id === 's1').status, 'idle')
+  // An answer from a car that still shows it does not land in the old session.
+  await assert.rejects(b.reply({ session: 's1', prompt: asked, text: 'Ja', source: 'voice' }), (e) => e.status === 409)
+
+  // A held question waits for the car as long as its hook does.
+  b.config.away = 'on'
+  let close
+  const held = b.hook({ session_id: 's3', hook_event_name: 'PreToolUse', cwd: '/p', tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Q?', options: [] }] } },
+    { on: (event, fn) => event === 'close' && (close = fn) })
+  b.advance(3 * 60 * 60 * 1000)
+  assert.equal(pending().s3, 'question', 'held for the car: not ended by age')
+  close()
+  assert.deepEqual(await held, {})
+
+  // The limit is the bridge's setting, from 5 minutes to a day.
+  fs.writeFileSync(path.join(b.dir, 'config.json'), JSON.stringify({ prompt_minutes: 30 }))
+  assert.equal(b.loadConfig().prompt_minutes, 30)
+  fs.writeFileSync(path.join(b.dir, 'config.json'), JSON.stringify({ prompt_minutes: 2 }))
+  assert.equal(b.loadConfig().prompt_minutes, 120)
+  b.config.prompt_minutes = 30
+  b.config.away = 'off'
+  await hook('s1', 'UserPromptSubmit', { prompt: 'Noch was' })
+  await hook('s1', 'Stop', { last_assistant_message: 'Noch eine Frage?' })
+  b.advance(31 * 60 * 1000)
+  assert.equal(pending().s1, '')
+})
+
 test('away follows driving in auto mode', async () => {
   const b = bridge()
   assert.equal(b.away(), false)

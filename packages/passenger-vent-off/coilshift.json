@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "com.appenetic.passenger-vent-off",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "sdk": ">=1.0 <2",
   "title": "Passenger Vent Off (experimental)",
   "summary": "Keeps the vents on the passenger side off. Tesla turns them back on when a passenger sits down or the climate restarts; the package turns them off again within a second while the climate runs. Dog Mode and Bioweapon Defense stay as Tesla sets them. German or English.",

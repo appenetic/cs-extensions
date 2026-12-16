@@ -198,6 +198,12 @@ Erlauben/Ablehnen, Schließen. Die Button-Stile stammen aus Teslas eigener UIML,
 die Darstellung ist am Auto ungeprüft. Abschalten lässt sich die Karte mit der
 Einstellung `card_enabled`.
 
+Die Karte zeigt eine Frage nur, solange die Bridge in den letzten 90 s
+geantwortet hat. Nach dem Einsteigen, solange der Mac schläft oder die
+Verbindung noch fehlt, bleibt sie also leer, statt Fragen von vor dem Parken
+zu zeigen. Die Bridge selbst nimmt Fragen, die sie nicht fürs Auto hält, nach
+`prompt_minutes` (Vorgabe zwei Stunden) zurück.
+
 ## Technik und Diagnose
 
 Der Bereich **Technik** in der App zeigt:

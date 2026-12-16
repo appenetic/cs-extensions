@@ -717,6 +717,9 @@ export class Bridge {
       away: ['on', 'off', 'auto'].includes(c.away) ? c.away : 'auto',
       permission_mode: ['default', 'acceptEdits', 'plan', 'bypassPermissions'].includes(c.permission_mode) ? c.permission_mode : 'default',
       wait_minutes: Number.isInteger(c.wait_minutes) && c.wait_minutes >= 1 && c.wait_minutes <= 120 ? c.wait_minutes : 20,
+      // How long the car shows a question, approval or closing question that
+      // the bridge does not hold for it (see expire).
+      prompt_minutes: Number.isInteger(c.prompt_minutes) && c.prompt_minutes >= 5 && c.prompt_minutes <= 1440 ? c.prompt_minutes : 120,
       // The voice of say for reading aloud in the car, as `say -v '?'` names it.
       voice: typeof c.voice === 'string' && /^[\p{L}\p{N} ()._-]{1,64}$/u.test(c.voice) ? c.voice : '',
       // Sessions the driver hid in the car, with when: hidden until active again.
@@ -1035,15 +1038,33 @@ export class Bridge {
     return list
   }
 
+  // expire ends a prompt the bridge does not hold for the car once it is
+  // older than prompt_minutes. A question or approval left open in a terminal,
+  // or Claude's question at the end of a turn nobody answered, is no longer
+  // current for the driver, though the session may wait on it for days. A held
+  // prompt ends with its hook (wait_minutes). Answers whether one ended.
+  expire() {
+    const limit = this.config.prompt_minutes * 60 * 1000
+    let ended = false
+    for (const s of this.sessions.values()) {
+      if (s.pending && !s.pending.waiter && this.now() - s.pending.since > limit) {
+        s.pending = null
+        ended = true
+      }
+    }
+    return ended
+  }
+
   snapshot() {
     // Hidden in the car until something happens there again.
     const hidden = (s) => (this.config.hidden[s.id] || 0) >= s.updated
+    let changed = this.expire()
     const shown = [...this.sessions.values()].filter((s) => !s.archived && !this.quiet(s))
     const list = shown.filter((s) => !hidden(s)).sort((a, b) => b.updated - a.updated).slice(0, MAX_SESSIONS)
-    let read = false
-    for (const s of list) read = this.sync(s) || read
-    // New history is a new revision, or the car would keep its old copy.
-    if (read) this.touch()
+    for (const s of list) changed = this.sync(s) || changed
+    // An ended prompt or new history is a new revision, or the car would keep
+    // its old copy.
+    if (changed) this.touch()
     return {
       rev: this.rev,
       bridge: { name: this.name, version: VERSION, away: this.away() },

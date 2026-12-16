@@ -48,6 +48,28 @@ Model Y (Juniper) mit AMD-MCU:
 - Läuft die Klimaanlage, liest der Dienst auch den Status der Klimasteuerung
   mit. So sieht er, ob sie der Einstellung folgt.
 
+## Wenn CoilShift neu startet
+
+Den D-Bus erreicht der Dienst über eine Datei, die CoilShift beim Start des
+Dienstes in seine Sicht bindet. Startet der CoilShift-Daemon neu, legt er einen
+neuen Socket an, und die alte Bindung zeigt ins Leere: Jede Verbindung wird
+abgelehnt. So geschehen am 16. Dezember 2026, sechs Minuten nach dem Start des
+Autos. CoilShift startete danach alle anderen Dienste neu, diesen nicht, und
+das Paket blieb auf „failed“.
+
+Seit alpha.3 hilft sich der Dienst selbst:
+- Lehnt der Bus zweimal im Abstand von 3 s ab, während CoilShifts eigene
+  Schnittstelle antwortet, beendet sich der Dienst mit Code 4. Der Supervisor
+  startet ihn nach 2 s neu, und der neue Start bindet den aktuellen Socket.
+- Bringt das den Bus nicht zurück, versucht er es gleich noch einmal, dann nach
+  1 und 5 Minuten und danach alle 30 Minuten. Die Neustarts zählt er in
+  `CSDK_RUN/restarts` (tmpfs).
+- Antwortet auch CoilShift nicht, startet der Daemon gerade neu: Dann wartet
+  der Dienst, denn ein Neustart könnte noch den alten Socket binden.
+- Seinen Status meldet er erst nach der ersten Prüfung, und einen
+  unveränderten auch nach einem Neustart nicht noch einmal (`CSDK_RUN/status`).
+  Ein Neustart, der den Bus zurückbringt, kostet also keinen Status-Aufruf.
+
 ## Status und Protokoll
 
 - „ok“: Die Beifahrer-Lüftung ist aus, oder der Hundemodus bzw. der
@@ -57,20 +79,21 @@ Model Y (Juniper) mit AMD-MCU:
     schreibt nur noch einmal pro Minute.
   - Die Einstellung steht auf aus, aber die Klimasteuerung bläst dort länger
     als 30 s weiter.
-  - Teslas Schnittstelle nimmt die Einstellung nicht an oder ist nicht
-    erreichbar.
+  - Teslas Schnittstelle nimmt die Einstellung nicht an oder ist länger als
+    15 s nicht erreichbar.
 - „unsupported“: Das Auto meldet einen der Werte nicht, oder die MCU ist
   keine x86_64.
 - Jedes Ausschalten und jeder neue Status der Klimasteuerung bekommt eine
   Zeile im Dienst-Log und in `CSDK_RUN/events.log` (tmpfs, höchstens 64 KB),
   etwa: `passenger vents on (request Left|Right, climate Both); set Left:
-  request Left`.
+  request Left`. Dazu kommen der Start des Dienstes, ein Bus, der nicht
+  aufgeht, und ein Neustart wegen eines toten Sockets.
 
 ## Sparsam mit Flash und CPU
 
 - **Flash:** Nichts in `CSDK_STATE`. Den Status meldet der Dienst nur, wenn er
-  sich ändert. Das Dienst-Log bekommt nur Ereignisse, ein paar Zeilen pro
-  Fahrt.
+  sich ändert, auch über eigene Neustarts hinweg. Das Dienst-Log bekommt nur
+  Ereignisse, ein paar Zeilen pro Fahrt.
 - **CPU:** Ist die Klimaanlage aus, hält der Dienst nur zwei Watches und
   schaut alle 2 s auf die Token-Datei, an der er ein Update erkennt; keine
   D-Bus-Verbindung. Läuft sie, liest er zweimal pro Sekunde zwei Werte über
@@ -79,11 +102,9 @@ Model Y (Juniper) mit AMD-MCU:
 ## Grenzen
 
 - Gebaut nur für Model Y (Juniper) mit AMD-MCU und Firmware 2026.32.7.
-- **Noch nicht im Auto gesehen:** dass die Klimasteuerung der Einstellung
-  folgt, die der Dienst über Teslas Diagnose-Schnittstelle schreibt. Andere
-  Pakete setzen solche Werte auf demselben Weg; ob es hier wirkt, zeigt der
-  Status der Klimasteuerung nach der ersten Fahrt, und das Paket meldet
-  „failed“, wenn sie nicht folgt.
+- Im Auto gesehen am 16. Dezember 2026: Die Klimasteuerung folgt der
+  Einstellung, die der Dienst schreibt; 1,5 s nach dem Schreiben meldete sie
+  `LeftOnly` statt `Both`. Folgt sie einmal nicht, meldet das Paket „failed“.
 - Setzt sich ein Beifahrer hin, kann die Beifahrerseite bis zu einer halben
   Sekunde an sein, bevor der Dienst sie ausschaltet; bei ausgeschalteter
   Klimaanlage bläst dabei nichts.

@@ -98,7 +98,7 @@
     },
     {
       "id": "com.appenetic.claude",
-      "version": "0.1.0-alpha.29",
+      "version": "0.1.0-alpha.30",
       "sdk": ">=1.0 <2",
       "title": "Claude Code (experimental)",
       "published_unix": 1794614400,
@@ -106,7 +106,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.claude",
-        "version": "0.1.0-alpha.29",
+        "version": "0.1.0-alpha.30",
         "sdk": ">=1.0 <2",
         "title": "Claude Code (experimental)",
         "summary": "Your Mac's Claude Code sessions on the MCU: list, history, questions as a card over the map, answers by touch, dictation or voice button. Pairing by code or QR code, also without Tailscale. In German or English, as your car is set.",
@@ -217,10 +217,10 @@
           ]
         }
       },
-      "manifest_sha256": "233f90113486a61e3a7967638e6e975a4a3c7c0a38e7ca5c2bb70a08f80f8546",
+      "manifest_sha256": "888d126658678c46a6ddde6655d5310abe156a3620fced07dd960027d629e6d4",
       "archive": {
-        "url": "pool/5dce1e38261d13b15f163075019df2f971c4e1d8b394189ad95dc1836a049a70",
-        "sha256": "5dce1e38261d13b15f163075019df2f971c4e1d8b394189ad95dc1836a049a70",
+        "url": "pool/8681eda5b8e0095bfa51acfa1af481af124d61afe2c73b8badbf1277459d52d9",
+        "sha256": "8681eda5b8e0095bfa51acfa1af481af124d61afe2c73b8badbf1277459d52d9",
         "bytes": 8652800
       }
     },
@@ -464,7 +464,7 @@
     },
     {
       "id": "com.appenetic.passenger-vent-off",
-      "version": "0.1.0-alpha.2",
+      "version": "0.1.0-alpha.3",
       "sdk": ">=1.0 <2",
       "title": "Passenger Vent Off (experimental)",
       "published_unix": 1794614400,
@@ -472,7 +472,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.passenger-vent-off",
-        "version": "0.1.0-alpha.2",
+        "version": "0.1.0-alpha.3",
         "sdk": ">=1.0 <2",
         "title": "Passenger Vent Off (experimental)",
         "summary": "Keeps the vents on the passenger side off. Tesla turns them back on when a passenger sits down or the climate restarts; the package turns them off again within a second while the climate runs. Dog Mode and Bioweapon Defense stay as Tesla sets them. German or English.",
@@ -509,11 +509,11 @@
           ]
         }
       },
-      "manifest_sha256": "2d1749858c8734b4869fe9942af1910a0f35a9bce9365fc993273ce6577f7dac",
+      "manifest_sha256": "8cc48018dda809f73bfd1a36db3cddf063fc40c8e7756311719a16ad3231396f",
       "archive": {
-        "url": "pool/2f2b2bc2e3384988b4248b18f3a1aa1317c9c1007fa1dbca04c1566641cadbfa",
-        "sha256": "2f2b2bc2e3384988b4248b18f3a1aa1317c9c1007fa1dbca04c1566641cadbfa",
-        "bytes": 6748160
+        "url": "pool/a25d22e68d1764a6354d92298f27d7ffc963c9256d3c48be771ea6bc42da867d",
+        "sha256": "a25d22e68d1764a6354d92298f27d7ffc963c9256d3c48be771ea6bc42da867d",
+        "bytes": 6758400
       }
     },
     {

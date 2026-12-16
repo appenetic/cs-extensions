@@ -56,7 +56,10 @@ Die Daten liegen in `~/.claude/plugins/data/coilshift-appenetic/` (Modus 0700):
 - `config.json`: Port, gekoppelte Autos (Token nur als Hash, dazu je Auto der
   Schlüssel des Internet-Relays), Unterwegs-Modus,
   `permission_mode` für Sitzungen aus dem Auto (`default`, `acceptEdits`, `plan`
-  oder `bypassPermissions`), `wait_minutes` (1–120, Vorgabe 20) und `voice`,
+  oder `bypassPermissions`), `wait_minutes` (1–120, Vorgabe 20),
+  `prompt_minutes` (5–1440, Vorgabe 120: so lange zeigt das Auto eine Frage,
+  die die Bridge nicht fürs Auto hält, etwa eine im Terminal offene oder
+  Claudes Frage am Ende einer Antwort) und `voice`,
   die Stimme fürs Vorlesen im Auto, wie `say -v '?'` sie nennt (Vorgabe: Anna,
   sonst die erste deutsche)
 - `cert.pem` und `key.pem`: das selbst signierte Zertifikat, das das Auto pinnt
