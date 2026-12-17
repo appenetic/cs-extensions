@@ -76,7 +76,10 @@ async function connect() {
       const socket = net.createConnection(relaySocketPath(dir), () => {
         socket.write(JSON.stringify({ type: 'hello', socket: inbox, ppid: process.ppid, cwd: process.cwd() }) + '\n')
       })
-      readline.createInterface({ input: socket }).on('line', async (line) => {
+      const lines = readline.createInterface({ input: socket })
+      // readline passes on the socket's errors; unheard, one ends this process.
+      lines.on('error', () => {})
+      lines.on('line', async (line) => {
         let order
         try {
           order = JSON.parse(line)

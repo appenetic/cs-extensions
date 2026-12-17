@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { PassThrough } from 'node:stream'
 import { test } from 'node:test'
 import http from 'node:http'
 import net from 'node:net'
@@ -853,4 +854,11 @@ test('a session without hooks follows its transcript with a new revision', () =>
   const next = b.snapshot()
   assert.ok(next.rev > first.rev)
   assert.deepEqual(next.sessions[0].messages.map((m) => m.text), ['Erster Stand', 'Neuer Stand'])
+})
+
+test('a broken connection of a session relay does not take the bridge down', () => {
+  const b = new Bridge(tmp(), { name: 'Mac', claude: 'claude' })
+  const socket = new PassThrough()
+  b.relay(socket)
+  assert.doesNotThrow(() => socket.emit('error', new Error('ECONNRESET')))
 })

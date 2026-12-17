@@ -1691,7 +1691,10 @@ export class Bridge {
 
   relay(socket) {
     let entry = null
-    readline.createInterface({ input: socket }).on('line', (line) => {
+    const lines = readline.createInterface({ input: socket })
+    // readline passes on the socket's errors; unheard, one ends the bridge.
+    lines.on('error', () => {})
+    lines.on('line', (line) => {
       let m
       try {
         m = JSON.parse(line)
