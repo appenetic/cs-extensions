@@ -24,7 +24,10 @@ dem Mac. Es ist öffentlich, auch für Kollegen:
 (Model Y, Firmware 2026.32.7). Seit alpha.24 und Plugin 0.2.11 auf Deutsch
 oder Englisch: im Auto nach der Sprache des Autos, auf dem Mac nach der des
 Macs. Seit alpha.26 und Plugin 0.2.12 zeigt der Verlauf auch Claudes
-Zwischenstände, Sub-Agents mit ihrem Bericht und Hintergrund-Befehle.
+Zwischenstände, Sub-Agents mit ihrem Bericht und Hintergrund-Befehle. Seit
+Plugin 0.2.15 läuft das Plugin auch unter Windows, und eine Freigabe im Auto
+zeigt den ganzen Befehl; was nicht ganz ins Auto passt, lässt sich dort nur
+ablehnen (Windows-Port und Freigabe-Fix von iulianfsdro).
 
 ## Welcome-Animation (zurückgezogen)
 

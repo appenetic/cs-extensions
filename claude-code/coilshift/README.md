@@ -36,6 +36,14 @@ Sitzung mit `--dangerously-skip-permissions` nicht aus. Sie warten dann auf
 Bestätigung. Nachrichten eigener Kindprozesse liefert es sofort aus. Das
 Inbox-Relay ist ein solcher Kindprozess.
 
+Eine Freigabe zeigt im Auto den ganzen Befehl mit allen Argumenten. Zeichen,
+die Text verstecken oder umdrehen, erscheinen als `\u{…}`. Das Auto behält
+höchstens 1000 Byte davon. Ein Befehl, der nicht hineinpasst, lässt sich im
+Auto nur ablehnen und muss am Computer freigegeben werden. Nur der Inhalt, den
+`Write`, `Edit` oder `NotebookEdit` in eine Datei schreiben, darf gekürzt sein;
+das Auto sagt dann, dass er nicht ganz zu sehen ist. `/coilshift:away` kann nur
+der Nutzer aufrufen, nicht Claude.
+
 Hooks blockieren Claude Code nie. Fehlt die Bridge oder antwortet sie nicht,
 läuft alles weiter wie ohne Plugin.
 
