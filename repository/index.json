@@ -518,7 +518,7 @@
     },
     {
       "id": "com.appenetic.quiet-turn-signal",
-      "version": "0.1.0-alpha.6",
+      "version": "0.1.0-alpha.7",
       "sdk": ">=1.0 <2",
       "title": "Quiet Turn Signal (experimental)",
       "published_unix": 1794614400,
@@ -526,7 +526,7 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.quiet-turn-signal",
-        "version": "0.1.0-alpha.6",
+        "version": "0.1.0-alpha.7",
         "sdk": ">=1.0 <2",
         "title": "Quiet Turn Signal (experimental)",
         "summary": "As in FSD v15: the turn signal ticks three times, then keeps ticking quietly, and as usual again with the next signal. Choose 1 to 10 ticks and how quiet (down to silent) on the package's page. In Joe mode it starts quieter too. Hazard lights tick as usual. In D, R and N.",
@@ -553,7 +553,7 @@
           }
         ],
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.6.html",
+          "entry": "panel/settings-0.1.0-alpha.7.html",
           "title": "Quiet Turn Signal",
           "permissions": [
             "data"
@@ -579,10 +579,10 @@
           ]
         }
       },
-      "manifest_sha256": "5c4a1ce12d2bd9e5630914d4a0be6026169ef7137eff327fd437fd7950b663de",
+      "manifest_sha256": "ae68adc69a4e597b8f641ab254f2da44d16a7bcb38bae253c1a2b3d4734e0938",
       "archive": {
-        "url": "pool/5137278121bda90f9b2b0ef302fba8d82dee6f5006abd88dd46eb8820f7d0c43",
-        "sha256": "5137278121bda90f9b2b0ef302fba8d82dee6f5006abd88dd46eb8820f7d0c43",
+        "url": "pool/b89406e5aef3b107ab2f69e4cc9ac175cd602b4703bb57978c8fd4317a4f3868",
+        "sha256": "b89406e5aef3b107ab2f69e4cc9ac175cd602b4703bb57978c8fd4317a4f3868",
         "bytes": 9809920
       }
     },
