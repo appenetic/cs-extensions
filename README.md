@@ -54,13 +54,15 @@ heißt sie „Quiet View“. [Funktionsweise](packages/quiet-view/README.md) ·
 
 ## Leiser Blinker (neu, experimentell)
 
-Wie in FSD v15: Der Blinker tickt ein paarmal und blinkt dann still weiter;
-mit dem nächsten Blinken tickt er wieder. Wie oft, 1 bis 10 Blinkzyklen
-(Standard 3) oder nie still, wählst du auf der Einstellungsseite des Pakets in
-CoilShift. Warnblinker ticken immer. Wirkt in D, R und N. Den Tick erzeugt
-der Verstärker selbst; das Paket schaltet über Teslas `audiod` dessen
-Blinker-Kanal stumm und wieder frei. Deutsch oder Englisch nach der Sprache
-des Autos; im Feed heißt es „Quiet Turn Signal“.
+Wie in FSD v15: Der Blinker tickt ein paarmal normal und dann leiser weiter;
+mit dem nächsten Blinken tickt er wieder normal. Auf der Einstellungsseite des
+Pakets in CoilShift wählst du, wie oft er normal tickt (1 bis 10 Blinkzyklen,
+Standard 3, oder nie leiser) und wie leise danach: etwas leiser (−15 dB),
+leise (−20 dB, Standard), sehr leise (−30 dB) oder stumm. Warnblinker ticken
+immer normal. Wirkt in D, R und N. Den Tick erzeugt der Verstärker selbst; das
+Paket senkt über Teslas `audiod` den Pegel von dessen Blinker-Kanal oder
+schaltet ihn stumm und stellt ihn danach zurück. Deutsch oder Englisch nach
+der Sprache des Autos; im Feed heißt es „Quiet Turn Signal“.
 [Funktionsweise](packages/quiet-turn-signal/README.md). Gebaut für Model Y
 (Juniper) mit AMD-MCU, Firmware 2026.32.7.
 
