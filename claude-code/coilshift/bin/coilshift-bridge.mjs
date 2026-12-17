@@ -30,8 +30,10 @@ import { ANSWER_LABEL, OFFER_LABEL, Relay, boxKey, boxKeys, carCode, carCodeFor,
 
 const MAX_MESSAGES = 60
 const MAX_TEXT = 4000
-// A command to approve, shown whole or not approvable in the car.
-const MAX_DETAIL = 2000
+// A command to approve, shown whole or not approvable in the car. In UTF-8
+// bytes: the car's Claude service keeps at most 1000 of a prompt's detail
+// (services/claude/snapshot.go) and cuts the rest.
+const MAX_DETAIL = 1000
 // What the car shows of a sub-agent's report, read on a tap.
 const MAX_RESULT = 2000
 const AGENT_TOOLS = new Set(['Agent', 'Task'])
@@ -99,8 +101,22 @@ export function permissionDetail(tool, input) {
   const block = (entries) => (entries.length ? shown(JSON.stringify(Object.fromEntries(entries))) : '')
   const must = [shown(main ? i[main] : ''), block(rest.filter((e) => !content(e)))].filter(Boolean).join('\n')
   const full = [must, block(rest.filter(content))].filter(Boolean).join('\n')
-  const cut = must.length >= MAX_DETAIL
-  return { text: clip(full, MAX_DETAIL), cut, partial: !cut && full.length > MAX_DETAIL }
+  const cut = Buffer.byteLength(clip(must, Infinity)) > MAX_DETAIL
+  return { text: clipBytes(full, MAX_DETAIL), cut, partial: !cut && Buffer.byteLength(clip(full, Infinity)) > MAX_DETAIL }
+}
+
+// clipBytes is clip by UTF-8 bytes, on a character boundary, as the car counts.
+export function clipBytes(text, limit) {
+  const s = clip(text, Infinity)
+  if (Buffer.byteLength(s) <= limit) return s
+  let out = ''
+  let size = Buffer.byteLength('…')
+  for (const c of s) {
+    size += Buffer.byteLength(c)
+    if (size > limit) break
+    out += c
+  }
+  return out.trimEnd() + '…'
 }
 
 // The visible part of a user turn in a transcript: slash commands as "/name args",

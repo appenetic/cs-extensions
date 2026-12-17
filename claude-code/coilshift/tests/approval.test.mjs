@@ -54,3 +54,16 @@ test('a command too long to show cannot be approved in the car, only denied', as
   await b.reply({ session: 's', prompt: id, decision: 'deny' })
   assert.equal((await held).hookSpecificOutput.decision.behavior, 'deny')
 })
+
+test('a command counts as shown only if it fits in the 1000 bytes the car keeps', () => {
+  assert.equal(permissionDetail('Bash', { command: 'x'.repeat(1000) }).cut, false)
+  assert.equal(permissionDetail('Bash', { command: 'x'.repeat(1001) }).cut, true)
+  // 'ü' is two bytes in UTF-8, as the car's service counts: 501 of them do not fit.
+  assert.equal(permissionDetail('Bash', { command: 'ü'.repeat(500) }).cut, false)
+  assert.equal(permissionDetail('Bash', { command: 'ü'.repeat(501) }).cut, true)
+  for (const input of [{ file_path: '/a', content: '€'.repeat(2000) }, { file_path: '/a', content: 'x'.repeat(5000) }]) {
+    const shown = permissionDetail('Write', input)
+    assert.ok(Buffer.byteLength(shown.text) <= 1000, String(Buffer.byteLength(shown.text)))
+    assert.equal(shown.partial, true)
+  }
+})
