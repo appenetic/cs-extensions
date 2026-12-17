@@ -30,6 +30,8 @@ import { ANSWER_LABEL, OFFER_LABEL, Relay, boxKey, boxKeys, carCode, carCodeFor,
 
 const MAX_MESSAGES = 60
 const MAX_TEXT = 4000
+// A command to approve, shown whole or not approvable in the car.
+const MAX_DETAIL = 2000
 // What the car shows of a sub-agent's report, read on a tap.
 const MAX_RESULT = 2000
 const AGENT_TOOLS = new Set(['Agent', 'Task'])
@@ -75,6 +77,30 @@ export function toolSummary(name, input) {
   const i = input && typeof input === 'object' ? input : {}
   const pick = i.command || i.file_path || i.notebook_path || i.path || i.pattern || i.url || i.query || i.description || i.prompt || ''
   return clip(`${name}${pick ? ': ' + String(pick).split('\n')[0] : ''}`, 300)
+}
+
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell'])
+const FILE_TOOLS = new Set(['Write', 'Edit', 'NotebookEdit'])
+// Characters that hide, reorder or overwrite text, all but tab and line feed.
+const UNSEEN = /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu
+
+// permissionDetail is what the driver approves: the whole command or path, and
+// every argument beside it; only a shell command's description and timeout are
+// left out. cut says that it did not fit. Claude Code's own file tools may have
+// long content cut, which partial says; their path and short arguments, such as
+// replace_all, come first and must fit.
+export function permissionDetail(tool, input) {
+  const i = input && typeof input === 'object' ? input : {}
+  const main = ['command', 'file_path', 'notebook_path', 'path', 'url', 'pattern', 'query'].find((k) => typeof i[k] === 'string' && i[k])
+  const left = SHELL_TOOLS.has(tool) ? [main, 'description', 'timeout'] : [main]
+  const rest = Object.entries(i).filter(([k]) => !left.includes(k))
+  const content = ([, v]) => FILE_TOOLS.has(tool) && typeof v === 'string' && v.length > 100
+  const shown = (text) => text.replace(UNSEEN, (c) => `\\u{${c.codePointAt(0).toString(16)}}`)
+  const block = (entries) => (entries.length ? shown(JSON.stringify(Object.fromEntries(entries))) : '')
+  const must = [shown(main ? i[main] : ''), block(rest.filter((e) => !content(e)))].filter(Boolean).join('\n')
+  const full = [must, block(rest.filter(content))].filter(Boolean).join('\n')
+  const cut = must.length >= MAX_DETAIL
+  return { text: clip(full, MAX_DETAIL), cut, partial: !cut && full.length > MAX_DETAIL }
 }
 
 // The visible part of a user turn in a transcript: slash commands as "/name args",
@@ -1310,11 +1336,16 @@ export class Bridge {
         // showed, not a permission; it must not replace it in the car.
         if (input.tool_name === 'AskUserQuestion') break
         const toolName = clip(input.tool_name, 64)
+        const detail = permissionDetail(String(input.tool_name || ''), input.tool_input)
         const prompt = this.newPrompt('permission', {
           title: this.toCar('Freigabe', 'Approval'),
           tool: toolName,
-          detail: clip(toolSummary(input.tool_name, input.tool_input).replace(/^[^:]*:\s*/, ''), 1000),
-          text: this.toCar(`Claude möchte ${toolName} ausführen.`, `Claude wants to run ${toolName}.`),
+          detail: detail.text,
+          cut: detail.cut,
+          text: detail.cut
+            ? this.toCar(`Claude möchte ${toolName} ausführen. Der Befehl ist zu lang für das Auto und lässt sich nur am Computer freigeben.`, `Claude wants to run ${toolName}. The command is too long for the car and can only be approved at the computer.`)
+            : this.toCar(`Claude möchte ${toolName} ausführen.`, `Claude wants to run ${toolName}.`) +
+              (detail.partial ? this.toCar(' Der Inhalt ist nicht ganz zu sehen.', ' The content is not shown in full.') : ''),
         })
         this.release(s)
         s.pending = prompt
@@ -1448,6 +1479,10 @@ export class Bridge {
           p.waiter(Bridge.questionOutput(p, out))
         } else if (p.kind === 'permission') {
           const allow = r.decision === 'allow'
+          if (allow && p.cut) {
+            throw fail(422, this.toCar('Der Befehl ist zu lang für das Auto. Bitte am Computer freigeben oder hier ablehnen.',
+              'The command is too long for the car. Please approve it at the computer or deny it here.'))
+          }
           const message = text || this.toCar('Im Auto abgelehnt.', 'Denied in the car.')
           const said = allow ? this.toCar('Freigegeben', 'Approved') : this.toCar('Abgelehnt', 'Denied')
           this.addMessage(s, 'car', `${said}: ${p.tool}${!allow && text ? ' · ' + text : ''}`, { keep: true })
