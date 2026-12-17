@@ -518,7 +518,7 @@
     },
     {
       "id": "com.appenetic.quiet-turn-signal",
-      "version": "0.1.0-alpha.5",
+      "version": "0.1.0-alpha.6",
       "sdk": ">=1.0 <2",
       "title": "Quiet Turn Signal (experimental)",
       "published_unix": 1794614400,
@@ -526,10 +526,10 @@
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.quiet-turn-signal",
-        "version": "0.1.0-alpha.5",
+        "version": "0.1.0-alpha.6",
         "sdk": ">=1.0 <2",
         "title": "Quiet Turn Signal (experimental)",
-        "summary": "As in FSD v15: the turn signal ticks three times, then keeps ticking quietly, and as usual again with the next signal. Choose 1 to 10 ticks and how quiet (down to silent) on the package's page. Hazard lights tick as usual. In D, R and N.",
+        "summary": "As in FSD v15: the turn signal ticks three times, then keeps ticking quietly, and as usual again with the next signal. Choose 1 to 10 ticks and how quiet (down to silent) on the package's page. In Joe mode it starts quieter too. Hazard lights tick as usual. In D, R and N.",
         "authors": [
           {
             "name": "Appenetic",
@@ -553,7 +553,7 @@
           }
         ],
         "panel": {
-          "entry": "panel/settings-0.1.0-alpha.5.html",
+          "entry": "panel/settings-0.1.0-alpha.6.html",
           "title": "Quiet Turn Signal",
           "permissions": [
             "data"
@@ -579,11 +579,11 @@
           ]
         }
       },
-      "manifest_sha256": "aba2933c48aa0f11141b220f3be9f5f811d9c410e3e7ee683186e0737eb45d15",
+      "manifest_sha256": "5c4a1ce12d2bd9e5630914d4a0be6026169ef7137eff327fd437fd7950b663de",
       "archive": {
-        "url": "pool/cc3b00fc67dafaeb1092476962d9177754b4cca4cc6516889af0c40d49d00e03",
-        "sha256": "cc3b00fc67dafaeb1092476962d9177754b4cca4cc6516889af0c40d49d00e03",
-        "bytes": 9799680
+        "url": "pool/5137278121bda90f9b2b0ef302fba8d82dee6f5006abd88dd46eb8820f7d0c43",
+        "sha256": "5137278121bda90f9b2b0ef302fba8d82dee6f5006abd88dd46eb8820f7d0c43",
+        "bytes": 9809920
       }
     },
     {

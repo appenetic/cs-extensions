@@ -58,9 +58,11 @@ Wie in FSD v15: Der Blinker tickt ein paarmal normal und dann leiser weiter;
 mit dem nächsten Blinken tickt er wieder normal. Auf der Einstellungsseite des
 Pakets in CoilShift wählst du, wie oft er normal tickt (1 bis 10 Blinkzyklen,
 Standard 3, oder nie leiser) und wie leise danach: etwas leiser (−15 dB),
-leise (−20 dB, Standard), sehr leise (−30 dB) oder stumm. Warnblinker ticken
-immer normal. Wirkt in D, R und N. Den Tick erzeugt der Verstärker selbst; das
-Paket senkt über Teslas `audiod` den Pegel von dessen Blinker-Kanal oder
+leise (−20 dB, Standard), sehr leise (−30 dB) oder stumm. Im Joe-Modus tickt
+er seit alpha.6 schon am Anfang 10 dB leiser, wie Teslas andere Töne, und die
+Stufen gehen von dort aus weiter hinunter; auf der Seite abwählbar. Warnblinker
+ticken immer normal. Wirkt in D, R und N. Den Tick erzeugt der Verstärker
+selbst; das Paket senkt über Teslas `audiod` den Pegel von dessen Blinker-Kanal oder
 schaltet ihn stumm und stellt ihn danach zurück. Deutsch oder Englisch nach
 der Sprache des Autos; im Feed heißt es „Quiet Turn Signal“.
 [Funktionsweise](packages/quiet-turn-signal/README.md). Gebaut für Model Y
