@@ -8,8 +8,12 @@ wieder normal.
   - wie oft er normal tickt: 1 bis 10 Blinkzyklen, Standard 3, oder „Nie“
     (dann tickt er immer normal);
   - wie leise danach: „Etwas leiser“ (−15 dB), „Leise“ (−20 dB, Standard),
-    „Sehr leise“ (−30 dB) oder „Stumm“. Bis alpha.4 war er danach immer stumm.
-- Der Warnblinker tickt immer normal.
+    „Sehr leise“ (−30 dB) oder „Stumm“. Bis alpha.4 war er danach immer stumm;
+  - was im Joe-Modus gilt: „Alles leiser“ (Standard, seit alpha.6) oder „Nur
+    danach leiser“. Bei „Alles leiser“ tickt er schon am Anfang um so viel
+    leiser wie Teslas andere Töne im Joe-Modus (10 dB), und die Stufen danach
+    gehen von dort aus weiter hinunter: „Etwas leiser“ ist dann −25 dB.
+- Der Warnblinker tickt immer normal, also im Joe-Modus wie die ersten Ticks.
 - Wechselst du direkt auf die andere Seite, zählt das als neues Blinken.
 - Das Paket wirkt in D, R und N. In P tickt der Blinker wie ab Werk.
 - Seite und Status sind auf Deutsch oder Englisch, je nach Sprache des Autos.
@@ -36,13 +40,30 @@ Dienst geht so vor:
   (`AUDIO_turnSignalPeriodMs`, 680 ms) und stellt Kanal 1 leiser oder stumm.
   Das geschieht 0,3 Zyklen vor dem nächsten Tick, also in der Pause zwischen
   zwei Ticks.
-- 0,25 s nach dem Ausschalten stellt er den Kanal zurück: Pegel 0, nicht
-  stumm.
+- 0,25 s nach dem Ausschalten stellt er den Kanal zurück auf den Pegel der
+  ersten Ticks, nicht stumm. Verlässt das Auto D, R und N, stellt er ihn auf
+  0 dB.
 - Nimmt `audiod` den Pegel nicht an, schaltet der Dienst stattdessen stumm
   und sagt das im Status.
 - Beim Warnblinker meldet das Auto „Both“. Daran rührt der Dienst nicht.
 
 Alle anderen Hinweistöne haben eigene Kanäle und bleiben unberührt.
+
+### Joe-Modus
+
+Den Joe-Modus (in QtCar „quieter chimes“, `GUI_quieterChimes`) setzt das Auto
+im Verstärker selbst um: QtCarAudiod schickt `audiod` per `set_joe_mode`
+„enable“ mit `AUDIO_chimeAdjustGlobalOffset` (−10 dB), und `audiod` gibt das
+als eigene Nachricht an den Verstärker weiter. Ob der Verstärker damit auch
+den Blinker leiser macht, sieht man von der MCU aus nicht. Mit eingeschaltetem
+Joe-Modus kamen dem Fahrer die ersten Ticks so laut vor wie sonst.
+
+Seit alpha.6 senkt der Dienst Kanal 1 deshalb selbst um diesen Wert, solange
+`GUI_quieterChimes` oder `GUI_quieterChimesTempRequest` an ist und auf der
+Seite „Alles leiser“ gewählt ist. Er liest die drei Werte zu Beginn jeder Fahrt
+in D, R oder N und bei jedem neuen Blinken, in P gar nicht. Den Pegel der
+ersten Ticks schreibt er nach `CSDK_RUN/level` (tmpfs), damit man über SSH
+sieht, was er gelesen hat. `set_joe_mode` ruft das Paket nie.
 
 Ein Dienst, der stoppt, stellt den Kanal zurück. Damit nach einem Absturz
 nichts leise oder stumm bleibt, tut er das auch bei jedem Start, und der
@@ -102,8 +123,9 @@ ist dann nicht erreichbar.
   und die ruhende Seite. Nur wenn der Watch wiederkommt, prüft der Dienst den
   Bus einmal, und nur bei einem toten Bus läuft ein Timer.
 - **„Nie“:** Der Dienst liest auch beim Fahren nichts.
-- **Beim Fahren** gemessen (simulierte Fahrt, 10 Abfragen pro Sekunde):
-  0,32 % eines Kerns, 0 Byte auf den Flash.
+- **Beim Fahren** gemessen (simulierte Fahrt, 10 Abfragen pro Sekunde,
+  alpha.1): 0,32 % eines Kerns, 0 Byte auf den Flash. Seit alpha.6 kommen
+  höchstens drei Lesezugriffe je Fahrt und je neuem Blinken dazu.
 
 ## Grenzen
 
@@ -112,6 +134,11 @@ ist dann nicht erreichbar.
   „unsupported“ und tut nichts.
 - Das Leiserwerden ist ein Sprung zwischen zwei Ticks, kein langsames
   Ausblenden.
+- Im Joe-Modus ist alpha.6 noch nicht gehört, nur mit Tests geprüft. Senkt
+  der Verstärker den Blinker im Joe-Modus schon selbst, ticken die ersten
+  Ticks mit „Alles leiser“ 20 dB statt 10 dB leiser als ab Werk; dann hilft
+  „Nur danach leiser“. Unter −30 dB ist noch nichts gehört; tiefer als −40 dB
+  stellt der Dienst den Kanal nie.
 - Den Grundpegel des Kanals kann man nicht auslesen. Der Dienst stellt auf
   0 dB zurück. Dass das der Pegel ab Werk ist, wurde am 16. Dezember 2026 im
   Auto geprüft: nach einem Neustart des Bildschirms, innerhalb eines Blinkens,
