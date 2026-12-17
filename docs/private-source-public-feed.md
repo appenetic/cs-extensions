@@ -49,6 +49,9 @@ Paket: HA, Claude und die beiden Welcome-Pakete. Die erste Fassung
 `com.appenetic.welcome-animation` bleibt als zurückgezogen im Feed: Ein
 Paket, das den Feed verlässt, kommt nach `repository/withdrawn.json` und steht
 weiter im Index, mit seinem veröffentlichten Archiv und `"withdrawn": true`.
+So ging am 17.12.2026 auch `com.appenetic.welcome-performance` (alpha.3); sein
+Verzeichnis unter `packages/` ist gelöscht. Der Export führt es weiter, weil
+es weiter im Index steht.
 
 ## Quiet-Ansicht (ab 2026-11-23)
 

@@ -34,9 +34,10 @@ Ambientelicht. Installieren schaltet ein, Deinstallieren zurück auf ab Werk;
 es kann nur eins wirken. Sie legen per CoilShift-`overlay` Kopien über die
 Startskripte des Intro-Dienstes und über die Lichtanimationen der Oberfläche.
 Am Fahrzeug wird kein Wert geschrieben.
-[Funktionsweise](packages/welcome-performance/README.md) ·
+[Funktionsweise](packages/welcome-launch/README.md) ·
 [Validierung](docs/welcome-animation-validation.md). Am Auto bisher nur lesend
-durchgespielt.
+durchgespielt. Unter CoilShift ab Release 65 wirkungslos; „Welcome-Animation
+Performance“ ist seit dem 17.12.2026 zurückgezogen.
 
 ## Quiet-Ansicht (neu, experimentell)
 

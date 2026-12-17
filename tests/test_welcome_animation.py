@@ -13,7 +13,11 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = {'performance': ROOT / 'packages/welcome-performance', 'launch': ROOT / 'packages/welcome-launch'}
+# The hooks choose the animation by CSDK_PKG. Welcome-performance is withdrawn,
+# but cars may still have its alpha.3 installed, which shipped these same hooks
+# and library byte for byte; so both kinds run from the launch package.
+LAUNCH = ROOT / 'packages/welcome-launch'
+PACKAGES = {'performance': LAUNCH, 'launch': LAUNCH}
 FAMILY = '# com.appenetic.welcome-'
 LIGHTS = 'usr/tesla/UI/assets/AmbientLightsAnimation.json'
 
@@ -335,15 +339,6 @@ class WelcomeAnimation(unittest.TestCase):
         result = self.hook('performance', pkg='com.appenetic.welcome-standard')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_stock()
-
-    def test_packages_share_their_code(self):
-        files = ['hooks/apply.sh', 'hooks/remove.sh', 'lib/intro.sh']
-        for name in files:
-            self.assertEqual((PACKAGES['performance'] / name).read_bytes(), (PACKAGES['launch'] / name).read_bytes(), name)
-        for kind, path in PACKAGES.items():
-            manifest = json.loads((path / 'coilshift.json').read_text())
-            self.assertEqual(manifest['id'], 'com.appenetic.welcome-' + kind)
-            self.assertNotIn('settings', manifest, 'CoilShift offers no settings for repository packages')
 
 
 if __name__ == '__main__':

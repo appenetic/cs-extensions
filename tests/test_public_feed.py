@@ -42,7 +42,8 @@ class PublicFeed(unittest.TestCase):
                               feed.QUIET_VIEW,
                               feed.SEAT_MASSAGE, feed.SILENT_REENTRY, feed.WELCOME_ANIMATION, feed.WELCOME_LAUNCH,
                               feed.WELCOME_PERFORMANCE, feed.WIPERS_OFF])
-            self.assertEqual([e['id'] for e in index['packages'] if e['withdrawn']], [feed.WELCOME_ANIMATION])
+            self.assertEqual([e['id'] for e in index['packages'] if e['withdrawn']],
+                             [feed.WELCOME_ANIMATION, feed.WELCOME_PERFORMANCE])
             self.assertEqual((output / 'cs-extensions/index.html').read_bytes(),
                              (output / 'cs-extensions/index.json').read_bytes())
             for sha in shas:
