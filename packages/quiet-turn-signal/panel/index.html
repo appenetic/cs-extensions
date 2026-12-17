@@ -38,29 +38,38 @@ iframe{display:block;width:100%;height:100%;border:0}
   function text(result) {
     return typeof result === 'string' ? result : result && typeof result.text === 'string' ? result.text : '';
   }
+  // The service listens on a new port after every start (an update, a
+  // restart). A page that stays open keeps asking for the address and swaps
+  // its frame when the address changes; otherwise it would go on showing the
+  // old version's page, whose choices reach no one.
+  var shown = '', busy = false;
   function connect() {
-    if (frame) return;
-    Promise.all([
-      request('data.get', { name: 'page' }),
-      request('theme').catch(function () { return null; })
-    ]).then(function (got) {
-      var page = JSON.parse(text(got[0]));
+    if (busy) return;
+    busy = true;
+    request('data.get', { name: 'page' }).then(function (got) {
+      var page = JSON.parse(text(got));
       var url = new URL(page.ui_url);
       if (page.schema !== 1 || url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port ||
           url.pathname !== '/' || url.search || url.hash || url.username || url.password) throw new Error('page');
-      url.search = '?theme=' + (got[1] && got[1].mode === 'day' ? 'day' : 'night');
-      frame = document.createElement('iframe');
-      frame.setAttribute('sandbox', 'allow-scripts');
-      frame.referrerPolicy = 'no-referrer';
-      frame.title = document.title;
-      frame.src = url.href;
-      var message = document.getElementById('message');
-      message.parentNode.removeChild(message);
-      document.body.appendChild(frame);
+      if (frame && url.href === shown) return;
+      return request('theme').catch(function () { return null; }).then(function (theme) {
+        shown = url.href;
+        url.search = '?theme=' + (theme && theme.mode === 'day' ? 'day' : 'night');
+        var fresh = document.createElement('iframe');
+        fresh.setAttribute('sandbox', 'allow-scripts');
+        fresh.referrerPolicy = 'no-referrer';
+        fresh.title = document.title;
+        fresh.src = url.href;
+        var message = document.getElementById('message');
+        if (message) message.parentNode.removeChild(message);
+        if (frame) frame.parentNode.removeChild(frame);
+        frame = fresh;
+        document.body.appendChild(frame);
+      });
     }).catch(function () {
-      document.getElementById('message').textContent =
+      if (!frame) document.getElementById('message').textContent =
         'Der Dienst startet noch … · The service is starting …';
-    });
+    }).then(function () { busy = false; });
   }
   connect();
   setInterval(connect, 2000);

@@ -106,6 +106,11 @@ Paket bringt deshalb eine eigene Panel-Seite mit:
   schreibt die Adresse nach `CSDK_RUN/panel/page`.
 - Die Panel-Seite holt sich die Adresse über die Bridge (`data.get`) und
   zeigt die Seite des Dienstes in einem Rahmen.
+- Nach jedem Start lauscht der Dienst auf einem neuen Port. Die Panel-Seite
+  fragt deshalb, solange sie offen ist, alle 2 s nach der Adresse und lädt
+  den Rahmen neu, wenn sie sich geändert hat (seit alpha.7). Bis alpha.6
+  zeigte eine Seite, die über ein Update hinweg offen blieb, weiter die Seite
+  der alten Version, und eine Wahl darauf kam nicht mehr an.
 - Der Dienst nimmt eine Wahl nur mit dem Token seiner Seite an. Er antwortet
   nur auf genau seine Adresse. Andere Seiten können sie deshalb nicht über
   einen eigenen Namen erreichen.
