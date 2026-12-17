@@ -9,6 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const VERSION = '0.2.13'
+export const WINDOWS = process.platform === 'win32'
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 // The Mac's language, for what the plugin prints there: German where the
@@ -47,16 +48,68 @@ function socketDir(dir) {
   return short
 }
 
-export const socketPath = (dir) => path.join(socketDir(dir), 'bridge.sock')
-export const relaySocketPath = (dir) => path.join(socketDir(dir), 'relay.sock')
+// Windows has named pipes instead, in one namespace for all its users. Anyone can
+// list their names and, while the bridge is down, open a pipe under its name. So
+// the bridge proves itself with a secret from the data directory, which only the
+// user can read; the name is a hash of it. The link makes the file appear whole
+// and only once, though hooks and relays may ask for it at the same time.
+function pipeSecret(dir) {
+  const file = path.join(dir, 'pipe.id')
+  if (!fs.existsSync(file)) {
+    const id = crypto.randomBytes(16).toString('hex')
+    const draft = `${file}.${id}`
+    fs.writeFileSync(draft, id, { mode: 0o600 })
+    try {
+      fs.linkSync(draft, file)
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error
+    } finally {
+      fs.rmSync(draft, { force: true })
+    }
+  }
+  const id = fs.readFileSync(file, 'utf8')
+  if (!/^[0-9a-f]{32}$/.test(id)) throw new Error('invalid pipe secret in ' + file)
+  return id
+}
 
-// One HTTP request to the bridge's local socket. Resolves {status, body}.
-export function local(dir, method, route, body, timeoutMs = 3000) {
+const pipeName = (dir) => crypto.createHash('sha256').update('coilshift pipe name ' + pipeSecret(dir)).digest('hex').slice(0, 32)
+// proof is the bridge's answer to a nonce, which nobody without the secret has.
+// A session relay asks for one of its own kind, so /ping cannot answer for it.
+export const proof = (dir, nonce) => crypto.createHmac('sha256', pipeSecret(dir)).update('coilshift bridge ' + nonce).digest('hex')
+
+const localPath = (dir, name) => (WINDOWS ? `\\\\.\\pipe\\LOCAL\\coilshift-${pipeName(dir)}-${name}` : path.join(socketDir(dir), `${name}.sock`))
+export const socketPath = (dir) => localPath(dir, 'bridge')
+export const relaySocketPath = (dir) => localPath(dir, 'relay')
+
+// One HTTP request to the bridge's local socket. Resolves {status, body}. On
+// Windows the bridge first proves itself, and the request goes out on that same
+// connection or not at all, so no other process can step in between.
+export async function local(dir, method, route, body, timeoutMs = 3000) {
+  if (!WINDOWS) return request(dir, method, route, body, timeoutMs)
+  const agent = new http.Agent({ keepAlive: true, maxSockets: 1 })
+  try {
+    const nonce = crypto.randomBytes(16).toString('hex')
+    let proven
+    const ping = await request(dir, 'GET', '/ping?nonce=' + nonce, undefined, 1500, agent, (socket) => {
+      proven = socket
+      return true
+    })
+    if (!ping.body || ping.body.proof !== proof(dir, nonce)) throw new Error('not the bridge')
+    if (route === '/ping') return ping
+    return await request(dir, method, route, body, timeoutMs, agent, (socket) => socket === proven)
+  } finally {
+    agent.destroy()
+  }
+}
+
+// accept says whether the request may go out on the socket it got.
+function request(dir, method, route, body, timeoutMs, agent, accept = () => true) {
   return new Promise((resolve, reject) => {
     const data = body === undefined ? undefined : Buffer.from(JSON.stringify(body))
     const req = http.request(
       {
         socketPath: socketPath(dir),
+        agent,
         method,
         path: route,
         headers: data ? { 'Content-Type': 'application/json', 'Content-Length': data.length } : {},
@@ -78,8 +131,10 @@ export function local(dir, method, route, body, timeoutMs = 3000) {
     )
     if (timeoutMs > 0) req.setTimeout(timeoutMs, () => req.destroy(new Error('timeout')))
     req.on('error', reject)
-    if (data) req.write(data)
-    req.end()
+    req.on('socket', (socket) => {
+      if (!accept(socket)) return req.destroy(new Error('the connection to the bridge changed'))
+      req.end(data)
+    })
   })
 }
 
@@ -122,6 +177,7 @@ export async function ensureBridge(dir, waitMs = 4000) {
   const log = fs.openSync(path.join(dir, 'bridge.log'), 'a', 0o600)
   const child = spawn(process.execPath, [path.join(ROOT, 'bin', 'coilshift-bridge.mjs'), 'serve', '--data', dir], {
     detached: true,
+    windowsHide: true,
     stdio: ['ignore', log, log],
     env: { ...process.env, COILSHIFT_BRIDGE_DATA: dir },
     cwd: os.homedir(),

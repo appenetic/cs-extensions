@@ -9,7 +9,7 @@ import net from 'node:net'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { Bridge, allowedPeer, bridgeHosts, closingQuestion, imageCount, noteEntry, parseTranscript, shrinkImage, speakText, speakable, taskNotifications, toolSummary, transcriptImages, userText, userTurn, voiceFor } from '../bin/coilshift-bridge.mjs'
-import { VERSION, ensureBridge, local, macLang, older, socketPath } from '../lib/common.mjs'
+import { VERSION, WINDOWS, ensureBridge, local, macLang, older, proof, socketPath } from '../lib/common.mjs'
 
 function tmp() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'csb-'))
@@ -605,7 +605,8 @@ test('a plugin update replaces an older daemon, a newer one stays', async () => 
       fake.closeAllConnections()
       return
     }
-    res.end(JSON.stringify({ ok: true, version }))
+    const nonce = new URL(req.url, 'http://local').searchParams.get('nonce')
+    res.end(JSON.stringify({ ok: true, version, ...(WINDOWS ? { proof: proof(dir, nonce) } : {}) }))
   })
   await new Promise((resolve) => fake.listen(socketPath(dir), resolve))
   try {
@@ -825,7 +826,8 @@ test('pairing codes are single use and expire; tokens are stored hashed', () => 
   assert.equal(b.redeem(params.get('c'), 'again'), null)
   const saved = fs.readFileSync(path.join(b.dir, 'config.json'), 'utf8')
   assert.equal(saved.includes(token), false)
-  assert.equal((fs.statSync(path.join(b.dir, 'config.json')).mode & 0o777).toString(8), '600')
+  // Windows has no modes; there the profile's permissions protect the file.
+  if (!WINDOWS) assert.equal((fs.statSync(path.join(b.dir, 'config.json')).mode & 0o777).toString(8), '600')
   assert.ok(b.device('Bearer ' + token))
   assert.equal(b.device('Bearer ' + '0'.repeat(64)), null)
   const late = b.pairingLink('f'.repeat(64), ['127.0.0.1'])

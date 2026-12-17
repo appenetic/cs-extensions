@@ -1,7 +1,8 @@
 # CoilShift-Plugin für Claude Code
 
-Die Mac-Seite der [Claude-App für die Tesla-MCU](../../packages/claude/README.md).
-Es hat keine Abhängigkeiten: nur Node (ab 22) und `openssl` aus macOS.
+Die Computer-Seite der [Claude-App für die Tesla-MCU](../../packages/claude/README.md),
+für macOS und Windows. Es hat keine Abhängigkeiten: nur Node (ab 22), auf dem Mac
+dazu dessen `openssl`.
 
 ```sh
 claude plugin marketplace add appenetic/cs-extensions   # öffentlich, auch für Kollegen
@@ -18,6 +19,7 @@ Aus einem ausgecheckten Repository: `claude plugin marketplace add ./`.
 | `bin/coilshift-hook.mjs` | Hooks: Sitzungsstart und -ende, Prompts, Werkzeuge, Turn-Ende, Fragen und Freigaben |
 | `bin/coilshift-relay.mjs` | Ein MCP-Server ohne Werkzeuge pro Sitzung (`plugin:coilshift:inbox`). Er schreibt Text aus dem Auto in den Inbox-Socket seiner Sitzung |
 | `lib/relay.mjs` | Das Internet-Relay: Verbindung zum Auto über einen öffentlichen MQTT-Broker, Ende-zu-Ende-verschlüsselt, wenn das Auto den Mac nicht direkt erreicht |
+| `lib/certificate.mjs` | Das selbst signierte Zertifikat unter Windows, das kein `openssl` mitbringt |
 | `commands/*.md` | `/coilshift:pair [Code]`, `/coilshift:status`, `/coilshift:away on\|off\|auto` |
 
 ## So kommen Antworten in die Sitzung
@@ -81,6 +83,23 @@ aus dem Transkript der Sitzung, verkleinert mit `sips` (höchstens 1024 Pixel,
 JPEG). Die letzten 16 hält sie im Speicher, auf der Platte bleibt nichts.
 Zum Vorlesen spricht sie eine Antwort mit `say` als AAC (32 kbit/s), die
 letzten 8 hält sie ebenso im Speicher.
+
+## Windows
+
+Dasselbe Plugin läuft auch unter Windows. Dort ist anders:
+
+- Statt Unix-Sockets nutzt es Named Pipes. Deren Namen sieht jeder Benutzer des
+  Rechners. Deshalb weist sich die Bridge gegenüber Hooks und Relays mit einem
+  Geheimnis aus dem Datenordner aus (`pipe.id`). Wer sich nicht ausweist,
+  bekommt keine Daten.
+- Dateirechte wie 0700 gibt es nicht. Den Datenordner schützen die Rechte des
+  Benutzerprofils.
+- Der Kopplungslink kommt nicht in die Zwischenablage, weil deren Verlauf ihn
+  behalten und abgleichen könnte.
+- Vorlesen geht nicht (kein `say`). Bilder gehen nur unverkleinert ins Auto,
+  wenn sie klein genug sind (kein `sips`).
+
+`tests/windows.test.mjs` prüft diesen Teil.
 
 ## Internet-Relay
 

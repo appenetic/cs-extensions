@@ -4,9 +4,10 @@
 // session's inbox socket, where a message from any other process would be held
 // in a session that bypasses permission prompts. The bridge sends it the text
 // the driver dictated or typed in the car; it posts it and reports back.
+import crypto from 'node:crypto'
 import net from 'node:net'
 import readline from 'node:readline'
-import { VERSION, dataDir, ensureBridge, relaySocketPath } from '../lib/common.mjs'
+import { VERSION, WINDOWS, dataDir, ensureBridge, proof, relaySocketPath } from '../lib/common.mjs'
 
 const SUPPORTED = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const inbox = process.env.CLAUDE_CODE_MESSAGING_SOCKET || ''
@@ -71,10 +72,16 @@ function post(text) {
 async function connect() {
   if (!inbox) return
   for (;;) {
+    // Only from the bridge itself: what comes goes into the session. On Windows
+    // it proves itself on this connection before anything else counts.
     await ensureBridge(dir).catch(() => false)
     await new Promise((done) => {
+      const nonce = crypto.randomBytes(16).toString('hex')
+      let proven = !WINDOWS
+      const hello = () => socket.write(JSON.stringify({ type: 'hello', socket: inbox, ppid: process.ppid, cwd: process.cwd() }) + '\n')
       const socket = net.createConnection(relaySocketPath(dir), () => {
-        socket.write(JSON.stringify({ type: 'hello', socket: inbox, ppid: process.ppid, cwd: process.cwd() }) + '\n')
+        if (proven) hello()
+        else socket.write(JSON.stringify({ type: 'challenge', nonce }) + '\n')
       })
       const lines = readline.createInterface({ input: socket })
       // readline passes on the socket's errors; unheard, one ends this process.
@@ -84,6 +91,12 @@ async function connect() {
         try {
           order = JSON.parse(line)
         } catch {
+          return
+        }
+        if (!proven) {
+          proven = order.type === 'proof' && order.proof === proof(dir, 'relay ' + nonce)
+          if (proven) hello()
+          else socket.destroy()
           return
         }
         if (order.type !== 'deliver' || typeof order.text !== 'string') return

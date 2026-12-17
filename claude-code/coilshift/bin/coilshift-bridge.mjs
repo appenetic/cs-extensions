@@ -13,7 +13,7 @@
 // The car reaches the daemon over HTTPS (self-signed, pinned by the pairing link)
 // from the LAN or the tailnet, or through the encrypted MQTT relay (lib/relay.mjs)
 // when neither connects them. Hooks, session relays and this CLI use Unix sockets
-// in the plugin data directory (mode 0700).
+// in the plugin data directory (mode 0700), on Windows named pipes.
 import { execFile, execFileSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
@@ -24,7 +24,8 @@ import os from 'node:os'
 import path from 'node:path'
 import readline from 'node:readline'
 import { fileURLToPath } from 'node:url'
-import { VERSION, dataDir, ensureBridge, local, macLang, relaySocketPath, running, socketPath } from '../lib/common.mjs'
+import { createCertificate } from '../lib/certificate.mjs'
+import { VERSION, WINDOWS, dataDir, ensureBridge, local, macLang, proof, relaySocketPath, running, socketPath } from '../lib/common.mjs'
 import { ANSWER_LABEL, OFFER_LABEL, Relay, boxKey, boxKeys, carCode, carCodeFor, channel, rawPublic, relayBrokers, seal } from '../lib/relay.mjs'
 
 const MAX_MESSAGES = 60
@@ -370,7 +371,7 @@ export async function transcriptImages(file, message, maxBytes = 64 << 20) {
 
 // tool runs one of macOS's command line tools and answers its output.
 const tool = (name, args, timeout = 20000) =>
-  new Promise((resolve, reject) => execFile(name, args, { timeout, maxBuffer: 1 << 20 }, (error, stdout) => (error ? reject(error) : resolve(String(stdout)))))
+  new Promise((resolve, reject) => execFile(name, args, { timeout, maxBuffer: 1 << 20, windowsHide: true }, (error, stdout) => (error ? reject(error) : resolve(String(stdout)))))
 
 // shrinkImage makes an image small enough for the car with macOS's sips: a
 // JPEG of at most IMAGE_EDGE pixels a side, never larger than it was.
@@ -524,18 +525,22 @@ export function allowedPeer(address) {
   return false
 }
 
+// Adapters of virtual machines on Windows, which the car rarely reaches.
+const VIRTUAL_ADAPTER = /^(vEthernet|VirtualBox|VMware)/i
+
 // Tailscale first, so the link also works away from home; then the LAN.
 export function bridgeHosts(interfaces = os.networkInterfaces()) {
   const tailnet = []
   const lan = []
+  const virtual = []
   for (const [name, addrs] of Object.entries(interfaces)) {
     for (const a of addrs || []) {
       if (a.family !== 'IPv4' || a.internal) continue
-      if (inCidr(a.address, '100.64.0.0', 10) && /^(utun|tailscale)/.test(name)) tailnet.push(a.address)
-      else if (privateV4(a.address)) lan.push(a.address)
+      if (inCidr(a.address, '100.64.0.0', 10) && /^(utun|tailscale)/i.test(name)) tailnet.push(a.address)
+      else if (privateV4(a.address)) (VIRTUAL_ADAPTER.test(name) ? virtual : lan).push(a.address)
     }
   }
-  return [...tailnet, ...lan].slice(0, 4)
+  return [...tailnet, ...lan, ...virtual].slice(0, 4)
 }
 
 function envHosts() {
@@ -554,26 +559,35 @@ function computerName() {
   }
 }
 
-function claudeBinary() {
-  const candidates = [
-    process.env.COILSHIFT_CLAUDE_BIN,
-    process.env.CLAUDE_CODE_EXECPATH,
-    ...String(process.env.PATH || '')
-      .split(':')
-      .map((d) => d && path.join(d, 'claude')),
-    '/opt/homebrew/bin/claude',
-    path.join(os.homedir(), '.local', 'bin', 'claude'),
-    '/usr/local/bin/claude',
-  ]
-  for (const c of candidates) {
+// claudeCandidates are the places Claude Code may be, best first. The Mac's
+// shared folders are left out on Windows, where any user could create them, and
+// so are relative paths, which would lead into the project.
+export function claudeCandidates(env = process.env, platform = process.platform) {
+  const windows = platform === 'win32'
+  const name = windows ? 'claude.exe' : 'claude'
+  return [
+    env.COILSHIFT_CLAUDE_BIN,
+    env.CLAUDE_CODE_EXECPATH,
+    ...String(env.PATH || '')
+      .split(windows ? ';' : ':')
+      .map((d) => d && path.join(d, name)),
+    ...(windows ? [] : ['/opt/homebrew/bin/claude']),
+    path.join(os.homedir(), '.local', 'bin', name),
+    ...(windows ? [] : ['/usr/local/bin/claude']),
+  ].filter((file) => file && (!windows || path.isAbsolute(file)))
+}
+
+export function claudeBinary() {
+  for (const c of claudeCandidates()) {
     try {
-      if (c && fs.statSync(c).isFile()) {
+      if (fs.statSync(c).isFile()) {
         fs.accessSync(c, fs.constants.X_OK)
         return c
       }
     } catch {}
   }
-  return 'claude'
+  // Not the bare name on Windows: it would be looked for in the project first.
+  return WINDOWS ? path.join(os.homedir(), '.local', 'bin', 'claude.exe') : 'claude'
 }
 
 // ---------------------------------------------------------------- the bridge
@@ -1078,7 +1092,7 @@ export class Bridge {
 
   runAgents() {
     return new Promise((resolve) => {
-      execFile(this.claude, ['agents', '--json', '--all'], { timeout: 20000, maxBuffer: 8 << 20, cwd: os.homedir() }, (error, stdout) => {
+      execFile(this.claude, ['agents', '--json', '--all'], { timeout: 20000, maxBuffer: 8 << 20, cwd: os.homedir(), windowsHide: true }, (error, stdout) => {
         if (error) return resolve(null)
         try {
           const list = JSON.parse(stdout)
@@ -1392,7 +1406,7 @@ export class Bridge {
   runClaude(args, cwd) {
     return new Promise((resolve, reject) => {
       if (!fs.existsSync(cwd)) return reject(fail(422, this.toCar('Der Projektordner existiert auf dem Mac nicht mehr: ', 'The project folder no longer exists on the Mac: ') + clip(cwd, 200)))
-      execFile(this.claude, args, { cwd, timeout: 60000, maxBuffer: 1 << 20 }, (error, stdout, stderr) => {
+      execFile(this.claude, args, { cwd, timeout: 60000, maxBuffer: 1 << 20, windowsHide: true }, (error, stdout, stderr) => {
         const out = `${stdout || ''}\n${stderr || ''}`
         const m = /backgrounded\s*·\s*([0-9a-f]{6,})/.exec(out)
         if (m) return resolve(m[1])
@@ -1701,7 +1715,9 @@ export class Bridge {
       } catch {
         return
       }
-      if (m.type === 'hello' && typeof m.socket === 'string' && m.socket) {
+      if (WINDOWS && m.type === 'challenge' && typeof m.nonce === 'string') {
+        socket.write(JSON.stringify({ type: 'proof', proof: proof(this.dir, 'relay ' + m.nonce) }) + '\n')
+      } else if (m.type === 'hello' && typeof m.socket === 'string' && m.socket) {
         entry = { socket, results: new Map(), inbox: m.socket }
         this.relays.set(m.socket, entry)
         log(`relay for ${path.basename(m.socket)}`)
@@ -1760,10 +1776,15 @@ function log(message) {
   } catch {}
 }
 
-function ensureCertificate(dir) {
+export function ensureCertificate(dir) {
   const cert = path.join(dir, 'cert.pem')
   const key = path.join(dir, 'key.pem')
-  if (!fs.existsSync(cert) || !fs.existsSync(key)) {
+  const missing = !fs.existsSync(cert) || !fs.existsSync(key)
+  if (missing && WINDOWS) {
+    const made = createCertificate('coilshift-claude-bridge')
+    fs.writeFileSync(key, made.key, { mode: 0o600 })
+    fs.writeFileSync(cert, made.cert)
+  } else if (missing) {
     // A named curve: LibreSSL's one-step `req -newkey ec` writes explicit
     // parameters, which Go's x509 parser on the car refuses.
     const options = { stdio: 'ignore', env: { ...process.env, PATH: `/usr/bin:${process.env.PATH || ''}` } }
@@ -1775,8 +1796,26 @@ function ensureCertificate(dir) {
   return { cert: pem, key: fs.readFileSync(key), fingerprint: new crypto.X509Certificate(pem).fingerprint256.replace(/:/g, '').toLowerCase() }
 }
 
+// A starting daemon answers well within this time.
+const LOCK_GRACE = 15000
+
+// abandoned says whether a lock was left behind although its process id is in
+// use: Windows ends the daemon without a signal at shutdown and soon gives its
+// id to another process. Its pipe goes with it, while a daemon that is only busy
+// still has one.
+async function abandoned(dir, file) {
+  if (!WINDOWS || Date.now() - fs.statSync(file).mtimeMs <= LOCK_GRACE) return false
+  return new Promise((resolve) => {
+    const socket = net.connect(socketPath(dir), () => {
+      socket.destroy()
+      resolve(false)
+    })
+    socket.on('error', (error) => resolve(error.code === 'ENOENT'))
+  })
+}
+
 // One daemon per data directory: an exclusive lock file names its process.
-function lock(dir) {
+export async function lock(dir) {
   const file = path.join(dir, 'bridge.lock')
   for (let i = 0; i < 2; i++) {
     try {
@@ -1788,8 +1827,12 @@ function lock(dir) {
       }
     } catch {
       try {
-        process.kill(Number(fs.readFileSync(file, 'utf8')), 0)
-        return null
+        const owner = fs.readFileSync(file, 'utf8')
+        process.kill(Number(owner), 0)
+        if (!(await abandoned(dir, file))) return null
+        // Another daemon that starts may have taken it over in the meantime.
+        if (fs.readFileSync(file, 'utf8') !== owner) return null
+        fs.rmSync(file, { force: true })
       } catch {
         fs.rmSync(file, { force: true })
       }
@@ -1798,19 +1841,20 @@ function lock(dir) {
   return null
 }
 
-function listenUnix(server, file) {
-  fs.rmSync(file, { force: true })
+// A named pipe is no file: it goes with its process and has no mode.
+function listenLocal(server, file) {
+  if (!WINDOWS) fs.rmSync(file, { force: true })
   return new Promise((resolve, reject) => {
     server.once('error', reject)
     server.listen(file, () => {
-      fs.chmodSync(file, 0o600)
+      if (!WINDOWS) fs.chmodSync(file, 0o600)
       resolve()
     })
   })
 }
 
 async function serve(dir) {
-  const unlock = lock(dir)
+  const unlock = await lock(dir)
   if (!unlock) return
   logFile = path.join(dir, 'bridge.log')
   const bridge = new Bridge(dir)
@@ -1824,7 +1868,10 @@ async function serve(dir) {
   const localServer = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://local')
     try {
-      if (req.method === 'GET' && url.pathname === '/ping') return send(res, 200, { ok: true, version: VERSION, pid: process.pid })
+      if (req.method === 'GET' && url.pathname === '/ping') {
+        const nonce = url.searchParams.get('nonce')
+        return send(res, 200, { ok: true, version: VERSION, pid: process.pid, ...(WINDOWS && /^[0-9a-f]{32}$/.test(nonce || '') ? { proof: proof(dir, nonce) } : {}) })
+      }
       if (req.method === 'POST' && url.pathname === '/hook') return send(res, 200, await bridge.hook(await readJSON(req, 1 << 20), res))
       if (req.method === 'POST' && url.pathname === '/pair/new') return send(res, 200, bridge.pairingLink(tls.fingerprint))
       if (req.method === 'POST' && url.pathname === '/pair/car') return send(res, 200, bridge.pairCar((await readJSON(req)).code, tls.fingerprint))
@@ -1862,8 +1909,8 @@ async function serve(dir) {
   })
   localServer.requestTimeout = 0
   localServer.headersTimeout = 10000
-  await listenUnix(localServer, socketPath(dir))
-  await listenUnix(
+  await listenLocal(localServer, socketPath(dir))
+  await listenLocal(
     net.createServer((socket) => bridge.relay(socket)),
     relaySocketPath(dir),
   )
@@ -1883,8 +1930,7 @@ async function serve(dir) {
   const cleanup = () => {
     if (bridge.mqtt) bridge.mqtt.stop()
     unlock()
-    fs.rmSync(socketPath(dir), { force: true })
-    fs.rmSync(relaySocketPath(dir), { force: true })
+    if (!WINDOWS) for (const file of [socketPath(dir), relaySocketPath(dir)]) fs.rmSync(file, { force: true })
     process.exit(0)
   }
   process.on('SIGTERM', cleanup)
@@ -1957,10 +2003,13 @@ async function cli() {
       const answer = await local(dir, 'POST', '/pair/new', {})
       if (answer.status !== 200) return console.log(toMac('Kein Kopplungslink: ', 'No pairing link: ') + ((answer.body && answer.body.message) || toMac('unbekannter Fehler', 'unknown error')))
       let copied = false
-      try {
-        execFileSync('/usr/bin/pbcopy', { input: answer.body.link })
-        copied = true
-      } catch {}
+      // Not on Windows: its clipboard history would keep the link, and may sync it.
+      if (!WINDOWS) {
+        try {
+          execFileSync('/usr/bin/pbcopy', { input: answer.body.link })
+          copied = true
+        } catch {}
+      }
       const hosts = answer.body.hosts.join(', ')
       const relay = answer.body.link.includes('&r=')
       console.log(
