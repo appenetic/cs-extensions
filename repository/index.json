@@ -851,7 +851,7 @@
       "sdk": ">=1.0 <2",
       "title": "Welcome-Animation Launch Series (experimental)",
       "published_unix": 1794614400,
-      "withdrawn": false,
+      "withdrawn": true,
       "manifest": {
         "schema": 1,
         "id": "com.appenetic.welcome-launch",

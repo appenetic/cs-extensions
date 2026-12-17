@@ -26,18 +26,14 @@ oder Englisch: im Auto nach der Sprache des Autos, auf dem Mac nach der des
 Macs. Seit alpha.26 und Plugin 0.2.12 zeigt der Verlauf auch Claudes
 Zwischenstände, Sub-Agents mit ihrem Bericht und Hintergrund-Befehle.
 
-## Welcome-Animation (neu, experimentell)
+## Welcome-Animation (zurückgezogen)
 
 Zwei Pakete, „Welcome-Animation Performance“ und „Welcome-Animation Launch
-Series“. Beim Einsteigen spielen sie die Animation dieser Ausstattung mit ihrem
-Ambientelicht. Installieren schaltet ein, Deinstallieren zurück auf ab Werk;
-es kann nur eins wirken. Sie legen per CoilShift-`overlay` Kopien über die
-Startskripte des Intro-Dienstes und über die Lichtanimationen der Oberfläche.
-Am Fahrzeug wird kein Wert geschrieben.
-[Funktionsweise](packages/welcome-launch/README.md) ·
-[Validierung](docs/welcome-animation-validation.md). Am Auto bisher nur lesend
-durchgespielt. Unter CoilShift ab Release 65 wirkungslos; „Welcome-Animation
-Performance“ ist seit dem 17.12.2026 zurückgezogen.
+Series“, spielten beim Einsteigen die Animation dieser Ausstattung mit ihrem
+Ambientelicht. Unter CoilShift ab Release 65 bewirken sie nichts mehr; seit
+dem 17.12.2026 sind beide zurückgezogen.
+[Funktionsweise](docs/welcome-animation.md) ·
+[Validierung](docs/welcome-animation-validation.md).
 
 ## Quiet-Ansicht (neu, experimentell)
 

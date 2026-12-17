@@ -46,9 +46,6 @@ def validate_text(manifest):
         raise ValueError('Summary longer than 279 bytes: ' + manifest['id'])
 
 
-# Shell only: hooks and the library, no README. Welcome-performance, which
-# shared them, is withdrawn (repository/withdrawn.json).
-WELCOME_FILES = {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'lib', 'lib/intro.sh'}
 # Packages with a panel get a versioned HTML entry and content-addressed assets,
 # so a cached old page can never be served under the URLs of a new release. The
 # archive of such a package holds an explicit allowlist: no developer docs or source.
@@ -68,7 +65,6 @@ RELEASES = {
                     'LICENSE-CoilShift-SDK', 'LICENSE-QR-Code', 'web', 'web/app.html', 'web/app.js',
                     'web/app.css', 'web/csdk-panel.css', 'web/icon.png'},
     },
-    'com.appenetic.welcome-launch': {'allowed': WELCOME_FILES},
     # Shell hooks, the Go service, the app's page; no README.
     'com.appenetic.quiet-view': {
         'allowed': {'coilshift.json', 'hooks', 'hooks/apply.sh', 'hooks/remove.sh', 'hooks/web.sh', 'lib',

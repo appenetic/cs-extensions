@@ -156,14 +156,12 @@ class Package(unittest.TestCase):
         self.assertEqual((old['version'], old['archive']['sha256'][:12]), ('0.1.0-alpha.1', '802d61188bf3'))
         self.assertEqual(hashlib.sha256((ROOT / 'repository' / old['archive']['url']).read_bytes()).hexdigest(),
                          old['archive']['sha256'])
-        # Withdrawn on 2026-12-17 (CoilShift 65 left it nothing to do): its
-        # last release stays in the index as published, withdrawn.
-        perf = next(e for e in entries if e['id'] == 'com.appenetic.welcome-performance')
-        self.assertIs(perf['withdrawn'], True)
-        self.assertEqual((perf['version'], perf['archive']['sha256'][:12]), ('0.1.0-alpha.3', '6ddb7997a814'))
-        self.assertIs(next(e for e in entries if e['id'] == 'com.appenetic.welcome-launch')['withdrawn'], False)
-        for kind in ['performance', 'launch']:
+        # Both withdrawn on 2026-12-17 (CoilShift 65 left them nothing to do):
+        # their last releases stay in the index as published, withdrawn.
+        for kind, sha in [('performance', '6ddb7997a814'), ('launch', 'c53e8d44a3d5')]:
             entry = next(e for e in entries if e['id'] == 'com.appenetic.welcome-' + kind)
+            self.assertIs(entry['withdrawn'], True)
+            self.assertEqual((entry['version'], entry['archive']['sha256'][:12]), ('0.1.0-alpha.3', sha))
             manifest = entry['manifest']
             data = (ROOT / 'repository' / entry['archive']['url']).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), entry['archive']['sha256'])

@@ -4,11 +4,11 @@
 `0.1.0-alpha.1`. Untersucht offline an der Firmware `2026.38.5.12` und nur
 lesend am Auto des Nutzers (Model Y, Firmware `2026.32.7`, geparkt, per SSH).
 
-**17.12.2026:** `com.appenetic.welcome-performance` ist zurückgezogen. alpha.3
-steht mit seinem Archiv und `"withdrawn": true` weiter im Index
-(`repository/withdrawn.json`). Die Tests fahren beide Animationen jetzt aus
-`packages/welcome-launch`, dessen Hooks und `lib/intro.sh` byte-gleich mit
-denen in alpha.3 sind.
+**17.12.2026:** Beide Pakete sind zurückgezogen. Ihre alpha.3 steht je mit
+Archiv und `"withdrawn": true` weiter im Index (`repository/withdrawn.json`).
+Die Verzeichnisse unter `packages/` und `tests/test_welcome_animation.py` sind
+gelöscht und stehen in der Git-Historie (zuletzt in `a2b7335`). Beschreibung:
+[welcome-animation.md](welcome-animation.md).
 
 ## Einstellungen gibt es nicht
 
@@ -118,8 +118,9 @@ Paket-ID wählt die Animation.
   (`no-elon-rcg`) und IDs bis 34 Zeichen (`premium-connectivity`) belegt.
 - **Werkzeuge am Auto:** BusyBox 1.37 (`awk`, `cmp`, `pidof`), `jq` 1.8.1,
   Bash 3.2.57.
-- **Automatische Tests:** `tests/test_welcome_animation.py`, 13 Tests mit
-  `/bin/bash` 3.2 gegen einen nachgebauten Daemon:
+- **Automatische Tests:** bis zum Rückzug `tests/test_welcome_animation.py`
+  (zuletzt in `a2b7335`), 13 Tests mit `/bin/bash` 3.2 gegen einen
+  nachgebauten Daemon:
   - beide Pakete mit Video, Licht und Neustart
   - erneutes Anwenden ohne Neustart, mit und ohne Originalsicherung
   - Deinstallieren stellt jede Datei byte-gleich wieder her
